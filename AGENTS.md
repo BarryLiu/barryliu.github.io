@@ -1,5 +1,18 @@
 # Repository Guidelines（仓库指南）
 
+## 最高优先级：私有知识库绝不能提交到外层公开仓库
+
+**`private-knowlege/` 是存放敏感内容的独立 Git submodule。绝对禁止将其中的文件正文、凭证、附件以及它们的副本或导出内容提交或推送到外层 GitHub 公开仓库。此规则适用于人工操作、脚本和所有 AI Agent。**
+
+- 外层仓库只能记录 `.gitmodules` 配置和 `private-knowlege` 的 submodule 提交指针（Git mode 必须为 `160000`），不能追踪该目录下的任何具体文件。
+- 私有文件只能在 `private-knowlege/` 子仓库内提交，并且只能推送到内部 Git 仓库。内部地址尚未配置时保持空白，禁止使用外层 GitHub `origin` 或其他公开仓库代替。
+- 重要安装说明、环境部署与初始化步骤、内部服务配置，以及账号、密码、API key、Token、Cookie、证书、私钥等凭证，统一存放在 `private-knowlege/`。今后新增或更新这些内容时，必须在子仓库内操作，禁止写入外层公开仓库的文档、代码或附件。
+- 重要安装说明位于 `private-knowlege/MAC_README.md`。
+- 重要凭证现位于 `private-knowlege/config.md` 和 `private-knowlege/configms.md`；按 UTF-8 只读方式读取，未经用户明确授权不得改写或移动。
+- 禁止移除或绕过子仓库的 `.git` 关联，将私有目录作为普通文件夹交给外层 Git 追踪；禁止将私有内容复制、合并或同步到外层被追踪的文件中。
+- 公开站点的构建、资源复制、搜索索引和 RSS 不得读取或包含私有内容，也不得将私有内容写入 `src/`、`content/`、`public/` 或公开构建产物。
+- 提交或推送外层仓库前，检查暂存差异和 `git ls-files --stage -- private-knowlege`，确认只有 mode `160000` 的子仓库指针，没有任何私有文件正文；发现越界时先修正，禁止继续提交或推送。
+
 ## 项目结构
 
 本仓库当前主站是一个 **Astro + TypeScript + Content Collections** 静态博客，部署目标是 **Cloudflare Pages**。旧 Jekyll 文章和草稿已迁移到 Astro Content Collections，旧 Jekyll 目录结构不再作为内容来源。
