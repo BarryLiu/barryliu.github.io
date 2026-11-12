@@ -10,3 +10,6 @@
 [submodule "SimpleLogin"]
 	path = SimpleLogin
 	url = 
+[submodule "PersonTool"]
+	path = PersonTool
+	url = git@github.com:BarryLiu/PersonTool.git
