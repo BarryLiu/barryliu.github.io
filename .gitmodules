@@ -4,3 +4,9 @@
 [submodule "NonCoding"]
 	path = NonCoding
 	url = git@gitcode.com:github_33764133/NonCoding.git
+[submodule "favor-book"]
+	path = favor-book
+	url = git@github.com:BarryLiu/favor-book.git
+[submodule "SimpleLogin"]
+	path = SimpleLogin
+	url = 
