@@ -1,3 +1,6 @@
 [submodule "private-knowlege"]
 	path = private-knowlege
 	url =
+[submodule "NonCoding"]
+	path = NonCoding
+	url = git@gitcode.com:github_33764133/NonCoding.git
