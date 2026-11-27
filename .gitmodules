@@ -13,3 +13,6 @@
 [submodule "PersonTool"]
 	path = PersonTool
 	url = git@github.com:BarryLiu/PersonTool.git
+[submodule "english-learning"]
+	path = english-learning
+	url = git@github.com:BarryLiu/english-learning.git
