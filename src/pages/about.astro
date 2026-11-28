@@ -1,4 +1,6 @@
 ---
+import Card from '../components/ui/Card.astro';
+import Link from '../components/ui/Link.astro';
 import { site } from '../data/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 
@@ -30,33 +32,33 @@ const achievements = [
 
 <BaseLayout title="关于" description="关于想飞的鱼和这个技术博客">
   <section class="section container about-page">
-    <section class="about-hero">
+    <Card as="section" class="about-hero">
       <div class="about-intro">
         <p class="about-eyebrow">关于博主 / About</p>
         <h1>用工程方法学习 AI，<br />把经验沉淀成可复用的项目。</h1>
         <div class="about-actions button-row">
-          <a class="button primary" href={site.github}>GitHub 主页</a>
-          <a class="button" href={`mailto:${site.email}`}>邮箱联系</a>
+          <Link variant="primary" class="button primary" href={site.github}>GitHub 主页</Link>
+          <Link variant="secondary" class="button" href={`mailto:${site.email}`}>邮箱联系</Link>
         </div>
         <p class="about-lead">我是想飞的鱼，拥有 10 年 Java 后端开发经验，并从第 3 年开始持续参与前端开发，积累了 7 年前端与全栈实践。现在重点投入 AI 工程、自动化运维和工具链建设，把长期经验沉淀成可检索、可复盘、可落地的知识资产。</p>
       </div>
 
-      <aside class="profile-card">
+      <Card as="aside" class="profile-card">
         <h2>联系与入口</h2>
-        <a href={site.github}>
+        <Link href={site.github}>
           <small>GitHub</small>
           <strong>github.com/BarryLiu</strong>
-        </a>
-        <a href={`mailto:${site.email}`}>
+        </Link>
+        <Link href={`mailto:${site.email}`}>
           <small>Email</small>
           <strong>{site.email}</strong>
-        </a>
+        </Link>
         <div>
           <small>站点运行环境</small>
           <strong>Astro + Cloudflare Pages</strong>
         </div>
-      </aside>
-    </section>
+      </Card>
+    </Card>
 
     <header class="capability-heading">
       <div>
@@ -67,7 +69,7 @@ const achievements = [
     </header>
 
     <section class="capability-model">
-      <div class="capability-card">
+      <Card class="capability-card">
         <div class="capability-radar" aria-label="六项能力雷达图">
           <svg viewBox="0 0 300 280" role="img">
             <g transform="translate(30 20)">
@@ -102,44 +104,44 @@ const achievements = [
             </div>
           ))}
         </div>
-      </div>
+      </Card>
 
-      <div class="tech-stack-matrix">
+      <Card class="tech-stack-matrix">
         <header><strong>技术栈矩阵</strong><span>6 个方向</span></header>
         <div class="stack-grid">
           {stacks.map((stack) => (
-            <article>
+            <Card as="article">
               <div><h3>{stack.title}</h3><small>{stack.meta}</small></div>
               <p>{stack.tags.map((tag) => <span>{tag}</span>)}</p>
-            </article>
+            </Card>
           ))}
         </div>
-      </div>
+      </Card>
     </section>
 
     <section class="about-achievements">
       {achievements.map((item) => (
-        <article class={`tone-${item.tone}`}>
+        <Card as="article" class={`tone-${item.tone}`}>
           <strong>{item.number}</strong>
           <h2>{item.title}</h2>
           <p>{item.text}</p>
-        </article>
+        </Card>
       ))}
     </section>
 
     <section class="about-contact-grid">
-      <article class="github-contact">
+      <Card as="article" class="github-contact">
         <p>PROJECTS / CODE / NOTES</p>
         <h2>GitHub 主页</h2>
         <span>查看项目、代码片段、学习仓库和后续开放的个人工具。</span>
-        <a href={site.github}>github.com/BarryLiu</a>
-      </article>
-      <article class="mail-contact">
+        <Link href={site.github}>github.com/BarryLiu</Link>
+      </Card>
+      <Card as="article" class="mail-contact">
         <p>DISCUSSION / COOPERATION</p>
         <h2>邮箱联系</h2>
         <span>交流 AI 工程、博客内容、项目合作或问题排查。</span>
-        <a href={`mailto:${site.email}`}>{site.email}</a>
-      </article>
+        <Link href={`mailto:${site.email}`}>{site.email}</Link>
+      </Card>
     </section>
   </section>
 </BaseLayout>

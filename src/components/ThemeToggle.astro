@@ -1,8 +1,9 @@
 ---
+import Button from './ui/Button.astro';
 const { compact = false } = Astro.props;
 ---
 
-<button
+<Button
   class:list={['theme-toggle', { compact }]}
   type="button"
   data-theme-toggle
@@ -14,7 +15,7 @@ const { compact = false } = Astro.props;
     <path data-theme-icon-dark d="M19.4 15.5A8 8 0 0 1 8.5 4.6 8 8 0 1 0 19.4 15.5Z" />
   </svg>
   <span data-theme-label>深色模式</span>
-</button>
+</Button>
 
 <script is:inline>
   (() => {
@@ -56,6 +57,8 @@ const { compact = false } = Astro.props;
       const theme = nextMode;
       document.documentElement.dataset.themeMode = nextMode;
       document.documentElement.dataset.colorTheme = theme;
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.classList.toggle('dark', theme === 'dark');
       document.documentElement.style.colorScheme = theme;
       if (persist) {
         try { localStorage.setItem(storageKey, nextMode); } catch { /* Privacy mode. */ }

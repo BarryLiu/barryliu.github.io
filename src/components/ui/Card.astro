@@ -1,0 +1,8 @@
+---
+import { cardVariants } from '@heroui/styles';
+// Static Astro adapter for HeroUI v3's official BEM component styles.
+// Native markup keeps content server-rendered and existing delegated events intact.
+const { as: Tag = 'div', class: className, variant = 'default', size, ...attrs } = Astro.props;
+const classes = cardVariants({ variant }).base({ class: className });
+---
+<Tag {...attrs} class:list={classes} data-heroui="card"><slot /></Tag>

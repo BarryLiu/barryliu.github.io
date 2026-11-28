@@ -1,10 +1,13 @@
 ---
+import Card from './ui/Card.astro';
+import Link from './ui/Link.astro';
+import Chip from './ui/Chip.astro';
 import type { Project } from '../data/projects';
 
 const { project, featured = false } = Astro.props as { project: Project; featured?: boolean };
 ---
 
-<article class:list={['project-card', { featured }]}>
+<Card as="article" class:list={['project-card', { featured }]}>
   <div class="project-top">
     <span
       data-i18n-zh={featured ? '主项目' : project.status}
@@ -12,20 +15,20 @@ const { project, featured = false } = Astro.props as { project: Project; feature
     >
       {featured ? '主项目' : project.status}
     </span>
-    <a href={project.github} aria-label={`${project.title} GitHub`}>GitHub</a>
+    <Link href={project.github} aria-label={`${project.title} GitHub`}>GitHub</Link>
   </div>
   <h3 data-i18n-zh={project.title} data-i18n-en={project.titleEn ?? project.title}>{project.title}</h3>
   <p data-i18n-zh={project.summary} data-i18n-en={project.summaryEn ?? project.summary}>{project.summary}</p>
   <div class="chip-list">
-    {project.stack.map((item) => <span class="chip">{item}</span>)}
+    {project.stack.map((item) => <Chip class="chip">{item}</Chip>)}
   </div>
   {featured && project.proofs && (
     <div class="proof-strip">
       {project.proofs.map((proof) => (
-        <a href={project.github}>
+        <Link href={project.github}>
           <span data-i18n-zh={proof.label} data-i18n-en={proof.labelEn ?? proof.label}>{proof.label}</span>
           <strong>{proof.value}</strong>
-        </a>
+        </Link>
       ))}
     </div>
   )}
@@ -40,7 +43,7 @@ const { project, featured = false } = Astro.props as { project: Project; feature
       <span>{project.metrics[1]}</span>
     </div>
   )}
-</article>
+</Card>
 
 <style>
   .project-card {

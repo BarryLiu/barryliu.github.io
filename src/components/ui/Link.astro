@@ -1,0 +1,10 @@
+---
+import { buttonVariants, linkVariants } from '@heroui/styles';
+// Static Astro adapter for HeroUI v3's official BEM component styles.
+// Native markup keeps content server-rendered and existing delegated events intact.
+const { as: Tag = 'a', class: className, variant = '', size, ...attrs } = Astro.props;
+const classes = variant
+  ? buttonVariants({ variant, size, class: className })
+  : linkVariants().base({ class: className });
+---
+<Tag {...attrs} class:list={classes} data-heroui="link"><slot /></Tag>

@@ -1,13 +1,16 @@
 ---
+import Card from './ui/Card.astro';
+import Link from './ui/Link.astro';
+import Chip from './ui/Chip.astro';
 import { formatDate, getDescription, getPrimaryCategory, getReadingTime, postUrl, taxonomySlug, type Post } from '../utils/posts';
 
 const { post } = Astro.props as { post: Post };
 const category = getPrimaryCategory(post);
 ---
 
-<article class="post-card">
-  <a class="category" href={`/category/${taxonomySlug(category)}/`}>{category}</a>
-  <h3><a href={postUrl(post)}>{post.data.title}</a></h3>
+<Card as="article" class="post-card">
+  <Link class="category" href={`/category/${taxonomySlug(category)}/`}>{category}</Link>
+  <h3><Link href={postUrl(post)}>{post.data.title}</Link></h3>
   <p>{getDescription(post)}</p>
   <div class="meta">
     <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
@@ -15,10 +18,10 @@ const category = getPrimaryCategory(post);
   </div>
   {post.data.tags.length > 0 && (
     <div class="chip-list">
-      {post.data.tags.slice(0, 4).map((tag) => <a class="chip" href={`/tag/${taxonomySlug(tag)}/`}>{tag}</a>)}
+      {post.data.tags.slice(0, 4).map((tag) => <Chip as="a" class="chip" href={`/tag/${taxonomySlug(tag)}/`}>{tag}</Chip>)}
     </div>
   )}
-</article>
+</Card>
 
 <style>
   .post-card {

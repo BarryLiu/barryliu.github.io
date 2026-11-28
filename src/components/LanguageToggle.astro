@@ -1,8 +1,9 @@
 ---
+import Button from './ui/Button.astro';
 const { compact = false } = Astro.props;
 ---
 
-<button
+<Button
   class:list={['language-toggle', { compact }]}
   type="button"
   data-lang-toggle
@@ -13,7 +14,7 @@ const { compact = false } = Astro.props;
   <span class="lang-current" data-lang-current data-i18n-zh="中文" data-i18n-en="EN">中文</span>
   <span class="lang-divider">/</span>
   <span class="lang-next" data-lang-next>EN</span>
-</button>
+</Button>
 
 <script is:inline>
   (() => {

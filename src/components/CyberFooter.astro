@@ -1,4 +1,5 @@
 ---
+import Link from './ui/Link.astro';
 import CyberLogo from './CyberLogo.astro';
 import { site } from '../data/site';
 ---
@@ -10,8 +11,8 @@ import { site } from '../data/site';
       {site.subtitle}。Markdown 内容站，Astro 静态生成。
     </p>
     <nav aria-label="页脚导航">
-      {site.nav.map((item) => <a href={item.href} data-i18n-zh={item.label} data-i18n-en={item.labelEn}>{item.label}</a>)}
-      <a href="/rss.xml">RSS</a>
+      {site.nav.map((item) => <Link href={item.href} data-i18n-zh={item.label} data-i18n-en={item.labelEn}>{item.label}</Link>)}
+      <Link href="/rss.xml">RSS</Link>
     </nav>
   </div>
 </footer>

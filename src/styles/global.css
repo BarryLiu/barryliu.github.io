@@ -215,21 +215,6 @@ pre {
   align-items: center;
 }
 
-.button {
-  display: inline-flex;
-  min-height: 42px;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: 1px solid var(--color-line-strong);
-  border-radius: 999px;
-  padding: 0 18px;
-  background: var(--control-background);
-  color: var(--color-text);
-  font-size: 0.9rem;
-  font-weight: 700;
-}
-
 .button.primary {
   border-color: transparent;
   background: linear-gradient(135deg, var(--color-cyan), var(--color-lime));
@@ -240,18 +225,6 @@ pre {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--color-line);
-  border-radius: 999px;
-  padding: 4px 10px;
-  background: var(--color-panel);
-  color: var(--color-text);
-  font-size: 0.78rem;
-  line-height: 1.4;
 }
 
 .prose {

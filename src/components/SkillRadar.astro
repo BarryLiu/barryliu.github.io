@@ -1,4 +1,6 @@
 ---
+import Card from './ui/Card.astro';
+
 const tracks = [
   { label: 'RAG', value: 86 },
   { label: 'Agent', value: 78 },
@@ -7,7 +9,7 @@ const tracks = [
 ];
 ---
 
-<section class="radar">
+<Card as="section" class="radar">
   <div class="radar-visual" aria-label="技能雷达">
     {tracks.map((track, index) => (
       <div class="beam" style={`--angle: ${index * 90}deg; --size: ${track.value}%;`}>
@@ -20,7 +22,7 @@ const tracks = [
     <h2>把学习路线收束成可复用能力</h2>
     <p>AI 学习、工程自动化和长期笔记被组织为同一套内容系统：文章负责沉淀，项目负责验证，标签负责串联。</p>
   </div>
-</section>
+</Card>
 
 <style>
   .radar {

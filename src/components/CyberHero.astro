@@ -1,4 +1,6 @@
 ---
+import Card from './ui/Card.astro';
+import Link from './ui/Link.astro';
 import { site } from '../data/site';
 
 const { postCount = 0 } = Astro.props;
@@ -6,7 +8,7 @@ const { postCount = 0 } = Astro.props;
 
 <section class="hero">
   <div class="container hero-grid">
-    <div class="hero-copy hero-card">
+    <Card class="hero-copy hero-card">
       <p class="hero-eyebrow" data-i18n-zh="赛博水族馆 / AI 工程博客 / 默认中文" data-i18n-en="Cyber Aquarium / AI Engineering Blog / EN Ready"><span></span>赛博水族馆 / AI 工程博客 / 默认中文</p>
       <h1 data-i18n-html data-i18n-zh="一条想飞的鱼，<br />把深海写成天空。" data-i18n-en="A flying fish,<br />turning deep water into sky.">一条想飞的鱼，<br />把深海写成天空。</h1>
       <p
@@ -17,9 +19,9 @@ const { postCount = 0 } = Astro.props;
         这里不是普通文章列表，而是我的 AI 工程实验舱：记录智能体、RAG、多模态、工程自动化与长期学习路线。你可以从项目入口查看实践成果，也可以通过 GitHub 或邮箱联系我。
       </p>
       <div class="button-row">
-        <a class="button primary" href="#projects" data-i18n-zh="查看项目" data-i18n-en="View projects">查看项目</a>
-        <a class="button" href="/archive/" data-search-open data-i18n-zh="全局搜索" data-i18n-en="Global search">全局搜索</a>
-        <a class="button" href={site.github} data-i18n-zh="GitHub 主页" data-i18n-en="GitHub">GitHub 主页</a>
+        <Link variant="primary" class="button primary" href="#projects" data-i18n-zh="查看项目" data-i18n-en="View projects">查看项目</Link>
+        <Link variant="secondary" class="button" href="/archive/" data-search-open data-i18n-zh="全局搜索" data-i18n-en="Global search">全局搜索</Link>
+        <Link variant="secondary" class="button" href={site.github} data-i18n-zh="GitHub 主页" data-i18n-en="GitHub">GitHub 主页</Link>
       </div>
       <div class="signals" aria-label="站点统计">
         <div>
@@ -35,7 +37,7 @@ const { postCount = 0 } = Astro.props;
           <span data-i18n-zh="项目驱动学习" data-i18n-en="project-led learning">项目驱动学习</span>
         </div>
       </div>
-    </div>
+    </Card>
     <div class="aquarium" aria-label="Flying fish holographic aquarium">
       <div class="aquarium-scene">
         <div class="camera-stage" aria-hidden="true">

@@ -1,4 +1,6 @@
 ---
+import Button from './ui/Button.astro';
+
 type Props = {
   slug: string;
   variant?: 'inline' | 'compact';
@@ -20,14 +22,14 @@ const { slug, variant = 'compact' } = Astro.props as Props;
         <span>访问</span>
         <strong data-post-views>--</strong>
       </span>
-      <button class="stat-pill stat-button" type="button" data-post-stat-button data-post-like aria-label="赞这篇文章">
+      <Button variant="secondary" class="stat-pill stat-button" type="button" data-post-stat-button data-post-like aria-label="赞这篇文章">
         <span>赞</span>
         <strong data-post-likes>--</strong>
-      </button>
-      <button class="stat-pill stat-button" type="button" data-post-stat-button data-post-dislike aria-label="踩这篇文章">
+      </Button>
+      <Button variant="secondary" class="stat-pill stat-button" type="button" data-post-stat-button data-post-dislike aria-label="踩这篇文章">
         <span>踩</span>
         <strong data-post-dislikes>--</strong>
-      </button>
+      </Button>
     </>
   )}
 </section>

@@ -21,13 +21,22 @@
   "dependencies": {
     "@astrojs/cloudflare": "^12.6.13",
     "@astrojs/mdx": "^4.2.5",
+    "@astrojs/react": "^4.4.2",
     "@astrojs/rss": "^4.0.11",
     "@astrojs/sitemap": "^3.2.1",
+    "@heroui/react": "^3.2.8",
+    "@heroui/styles": "^3.2.8",
     "@mermaid-js/mermaid-zenuml": "0.2.3",
+    "@tailwindcss/vite": "^4.3.5",
     "astro": "^5.7.0",
-    "mermaid": "11.16.0"
+    "mermaid": "11.16.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
     "typescript": "^5.8.3",
     "wrangler": "^4.17.0"
   }

@@ -1,4 +1,5 @@
 ---
+import Link from '../components/ui/Link.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
@@ -8,8 +9,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <h1 class="section-title">这片水域还没有文章</h1>
     <p>可以回到首页、归档或知识库继续浏览。</p>
     <div class="button-row">
-      <a class="button primary" href="/">回到首页</a>
-      <a class="button" href="/archive/">查看归档</a>
+      <Link variant="primary" class="button primary" href="/">回到首页</Link>
+      <Link variant="secondary" class="button" href="/archive/">查看归档</Link>
     </div>
   </section>
 </BaseLayout>

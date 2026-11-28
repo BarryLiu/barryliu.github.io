@@ -1,4 +1,5 @@
 ---
+import Card from '../components/ui/Card.astro';
 import PostCard from '../components/PostCard.astro';
 import TaxonomySwitch from '../components/TaxonomySwitch.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -22,7 +23,7 @@ const knowledgePosts = posts.filter((post) =>
       </div>
       <p class="section-desc">把工具、数据库、脚本、工作记录和学习笔记按分类与标签重新组织。</p>
     </div>
-    <div class="knowledge-grid">
+    <Card class="knowledge-grid">
       <div class="grid two">
         {knowledgePosts.map((post) => <PostCard post={post} />)}
       </div>
@@ -30,7 +31,7 @@ const knowledgePosts = posts.filter((post) =>
         <TaxonomySwitch title="全部分类" hrefPrefix="category" items={categories} />
         <TaxonomySwitch title="全部标签" hrefPrefix="tag" items={tags.slice(0, 48)} />
       </aside>
-    </div>
+    </Card>
   </section>
 </BaseLayout>
 

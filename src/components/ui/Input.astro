@@ -1,0 +1,8 @@
+---
+import { inputVariants } from '@heroui/styles';
+// Static Astro adapter for HeroUI v3's official BEM component styles.
+// Native markup keeps content server-rendered and existing delegated events intact.
+const { as: Tag = 'input', class: className, variant = 'primary', size, ...attrs } = Astro.props;
+const classes = inputVariants({ variant, class: className });
+---
+<input {...attrs} class:list={classes} data-heroui="input" />

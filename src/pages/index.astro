@@ -1,4 +1,7 @@
 ---
+import Card from '../components/ui/Card.astro';
+import Chip from '../components/ui/Chip.astro';
+import Link from '../components/ui/Link.astro';
 import CyberHero from '../components/CyberHero.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import TaxonomySwitch from '../components/TaxonomySwitch.astro';
@@ -60,17 +63,17 @@ const compactProjects = projects.filter((project) => project.id !== featuredProj
       <div class="article-topic-grid">
         <div class="article-list">
           {latestPosts.map((post, index) => (
-            <a class="article-row" href={postUrl(post)}>
+            <Card as="a" class="article-row" href={postUrl(post)} variant="secondary">
               <span class="article-index">{String(index + 1).padStart(2, '0')}</span>
               <span class="article-text">
                 <strong>{post.data.title}</strong>
                 <small>{formatDate(post.data.date)} / {getPrimaryCategory(post)}</small>
               </span>
               <em data-i18n-zh="打开" data-i18n-en="OPEN">打开</em>
-            </a>
+            </Card>
           ))}
         </div>
-        <aside class="topic-teaser">
+        <Card as="aside" class="topic-teaser">
           <p class="eyebrow">Topic Cloud</p>
           <h3 data-i18n-zh="从项目回到知识地图" data-i18n-en="From projects back to the knowledge map">从项目回到知识地图</h3>
           <p
@@ -81,19 +84,19 @@ const compactProjects = projects.filter((project) => project.id !== featuredProj
           </p>
           <div class="topic-cloud">
             {['Agent', 'RAG', 'MLOps', 'AI Search', 'Cloudflare'].map((tag) => (
-              <a href={`/tag/${taxonomySlug(tag)}/`}>{tag}</a>
+              <Chip as="a" href={`/tag/${taxonomySlug(tag)}/`}>{tag}</Chip>
             ))}
           </div>
           <div class="mini-logo-card">
             <span aria-hidden="true"></span>
             <strong>Flying Fish System</strong>
           </div>
-        </aside>
+        </Card>
       </div>
     </section>
 
     <section class="section container split">
-      <div class="ai-panel">
+      <Card class="ai-panel">
         <div>
           <p class="eyebrow">AI Notes</p>
           <h2 class="section-title" data-i18n-zh="AI 学习主线" data-i18n-en="AI learning route">AI 学习主线</h2>
@@ -101,17 +104,17 @@ const compactProjects = projects.filter((project) => project.id !== featuredProj
         </div>
         <div class="ai-route-list">
           {aiPosts.map((post) => (
-            <a href={postUrl(post)}>
+            <Link href={postUrl(post)}>
               <strong>{post.data.title}</strong>
               <span>{formatDate(post.data.date)}</span>
-            </a>
+            </Link>
           ))}
         </div>
-      </div>
-      <div class="taxonomy-stack">
+      </Card>
+      <Card as="section" class="taxonomy-stack">
         <TaxonomySwitch title="分类入口" titleEn="Categories" hrefPrefix="category" items={categories} />
         <TaxonomySwitch title="高频标签" titleEn="Frequent tags" hrefPrefix="tag" items={tags} />
-      </div>
+      </Card>
     </section>
   </div>
 </BaseLayout>

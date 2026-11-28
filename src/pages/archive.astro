@@ -1,4 +1,5 @@
 ---
+import Card from '../components/ui/Card.astro';
 import PostCard from '../components/PostCard.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getAllPosts, groupPostsByYear } from '../utils/posts';
@@ -16,7 +17,7 @@ const groups = groupPostsByYear(posts);
       </div>
       <p class="section-desc">共 {posts.length} 篇 Markdown 文章，按年份倒序整理。</p>
     </div>
-    <div class="archive">
+    <Card class="archive">
       {groups.map(([year, yearPosts]) => (
         <section>
           <h2>{year}</h2>
@@ -25,7 +26,7 @@ const groups = groupPostsByYear(posts);
           </div>
         </section>
       ))}
-    </div>
+    </Card>
   </section>
 </BaseLayout>
 

@@ -1,0 +1,42 @@
+/* HeroUI v3 foundations; scan only public site source, never private submodules. */
+@import "tailwindcss" source(none);
+@import "@heroui/styles";
+@source "../";
+
+:root, :root[data-theme] {
+  --background: var(--color-bg);
+  --foreground: var(--color-text);
+  --surface: var(--color-panel-strong);
+  --surface-foreground: var(--color-text);
+  --surface-secondary: var(--color-bg-soft);
+  --surface-secondary-foreground: var(--color-text);
+  --surface-tertiary: var(--color-panel-strong);
+  --surface-tertiary-foreground: var(--color-text);
+  --overlay: var(--color-panel-strong);
+  --overlay-foreground: var(--color-text);
+  --muted: var(--color-muted);
+  --accent: var(--color-cyan);
+  --accent-foreground: var(--color-bg);
+  --accent-soft: color-mix(in srgb, var(--color-cyan) 12%, transparent);
+  --accent-soft-foreground: var(--color-cyan);
+  --default: var(--color-bg-soft);
+  --default-foreground: var(--color-text);
+  --border: var(--color-line);
+  --separator: var(--color-line);
+  --field-background: var(--color-bg-soft);
+  --field-foreground: var(--color-text);
+  --field-placeholder: var(--color-muted);
+  --field-border: var(--color-line-strong);
+  --focus: var(--color-cyan);
+  --radius: 0.75rem;
+}
+
+/* Static HeroUI adapters use native semantics and need no hydration. */
+[data-heroui] { min-width: 0; }
+a[data-heroui='link'] { white-space: normal; }
+[data-heroui='chip'] { max-width: 100%; white-space: normal; }
+button[data-heroui]:disabled { opacity: 0.5; cursor: not-allowed; }
+[data-heroui]:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  [data-heroui], .modal, .modal__backdrop { animation: none !important; transition: none !important; }
+}

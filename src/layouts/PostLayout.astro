@@ -1,4 +1,7 @@
 ---
+import Card from '../components/ui/Card.astro';
+import Chip from '../components/ui/Chip.astro';
+import Link from '../components/ui/Link.astro';
 import CommentPanel from '../components/CommentPanel.astro';
 import MermaidRenderer from '../components/MermaidRenderer.astro';
 import PostFloatingActions from '../components/PostFloatingActions.astro';
@@ -23,15 +26,15 @@ const githubOAuthEnabled = site.features?.githubOAuth === true;
 ---
 
 <BaseLayout title={post.data.title} description={description} canonical={postUrl(post)}>
-  <article class="post-shell container">
+  <Card as="article" class="post-shell container">
     <header class="post-hero">
-      <a class="category" href={`/category/${taxonomySlug(category)}/`}>{category}</a>
+      <Chip as="a" href={`/category/${taxonomySlug(category)}/`} class="category">{category}</Chip>
       <h1>{post.data.title}</h1>
       <p>{description}</p>
       <div class="post-meta">
         <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
         <span>{getReadingTime(post)} 分钟读完</span>
-        {post.data.tags.slice(0, 5).map((tag) => <a href={`/tag/${taxonomySlug(tag)}/`}>#{tag}</a>)}
+        {post.data.tags.slice(0, 5).map((tag) => <Chip as="a" href={`/tag/${taxonomySlug(tag)}/`}>#{tag}</Chip>)}
       </div>
       {postStatsEnabled && <PostStats slug={post.data.postSlug} variant="inline" />}
     </header>
@@ -40,30 +43,37 @@ const githubOAuthEnabled = site.features?.githubOAuth === true;
       <div class="prose">
         <slot />
         <nav class="post-neighbors" aria-label="上一篇和下一篇">
-          {previous && <a href={postUrl(previous)}><span>上一篇</span><strong>{previous.data.title}</strong></a>}
-          {next && <a href={postUrl(next)}><span>下一篇</span><strong>{next.data.title}</strong></a>}
+          {previous && <Card as="a" href={postUrl(previous)} variant="secondary"><span>上一篇</span><strong>{previous.data.title}</strong></Card>}
+          {next && <Card as="a" href={postUrl(next)} variant="secondary"><span>下一篇</span><strong>{next.data.title}</strong></Card>}
         </nav>
         {postStatsEnabled && <PostStats slug={post.data.postSlug} variant="compact" />}
         <CommentPanel />
       </div>
 
-      <aside class="toc" aria-label="文章目录">
+      <Card as="aside" class="toc" aria-label="文章目录">
         <strong>目录</strong>
         <nav>
           {headings.filter((heading) => heading.depth <= 3).slice(0, 18).map((heading) => (
-            <a class={`depth-${heading.depth}`} href={`#${heading.slug}`}>{heading.text}</a>
+            <Link class={`depth-${heading.depth}`} href={`#${heading.slug}`}>{heading.text}</Link>
           ))}
         </nav>
-      </aside>
+      </Card>
     </div>
-  </article>
+  </Card>
   <PostFloatingActions postSlug={post.data.postSlug} commentsEnabled={commentsEnabled} githubOAuthEnabled={githubOAuthEnabled} />
   <MermaidRenderer />
 </BaseLayout>
 
 <style>
   .post-shell {
+    width: min(1360px, calc(100vw - 40px));
     padding: 64px 0 90px;
+  }
+
+  @media (max-width: 520px) {
+    .post-shell {
+      width: var(--container);
+    }
   }
 
   .post-hero {
@@ -111,9 +121,19 @@ const githubOAuthEnabled = site.features?.githubOAuth === true;
 
   .post-grid {
     display: grid;
+    min-width: 0;
     grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
     gap: clamp(32px, 4vw, 58px);
     align-items: start;
+  }
+
+  .prose {
+    min-width: 0;
+  }
+
+  .prose pre,
+  .prose table {
+    max-width: 100%;
   }
 
   .toc {

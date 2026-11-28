@@ -18,9 +18,11 @@ describe('interactive site features', () => {
     assert.match(endpoint, /getAllPosts/);
     assert.match(endpoint, /postUrl/);
     assert.match(endpoint, /getDescription/);
+    const reactSearch = read('src/components/ui/GlobalSearch.tsx');
     assert.match(search, /data-search-root/);
-    assert.match(search, /data-search-input/);
-    assert.match(search, /\/search\.json/);
+    assert.match(search, /GlobalSearch client:load/);
+    assert.match(reactSearch, /data-search-input/);
+    assert.match(reactSearch, /\/search\.json/);
     assert.match(nav, /GlobalSearch/);
     assert.match(nav, /data-search-open/);
   });
@@ -28,21 +30,24 @@ describe('interactive site features', () => {
   it('keeps the global search dialog usable from the mobile menu', () => {
     const nav = read('src/components/CyberNav.astro');
     const search = read('src/components/GlobalSearch.astro');
+    const reactSearch = read('src/components/ui/GlobalSearch.tsx');
 
-    assert.match(nav, /<a href="\/archive\/" data-search-open/);
-    assert.match(search, /document\.body\.appendChild\(activeDialog\)/);
+    assert.match(nav, /href="\/archive\/" data-search-open/);
+    assert.match(search, /client:load/);
+    assert.match(reactSearch, /Modal\.Backdrop/);
+    assert.match(reactSearch, /data-search-open/);
   });
 
   it('normalizes global search queries and keeps the JSON index prerendered', () => {
     const endpoint = read('src/pages/search.json.ts');
-    const search = read('src/components/GlobalSearch.astro');
+    const search = read('src/components/ui/GlobalSearch.tsx');
 
     assert.match(endpoint, /export const prerender = true/);
-    assert.match(search, /const normalizeSearchQuery/);
-    assert.match(search, /\.normalize\('NFKC'\)/);
-    assert.match(search, /document\.addEventListener\('input'/);
-    assert.match(search, /event\.target\.matches\('\[data-search-input\]'\)/);
-    assert.match(search, /query\.split\(\/\\s\+\/\)/);
+    assert.match(search, /normalizeSearchQuery/);
+    assert.match(search, /\.normalize\("NFKC"\)/);
+    assert.match(search, /document\.addEventListener\("click"/);
+    assert.match(search, /data-search-input/);
+    assert.match(search, /q\.split\(\/\\s\+\/\)/);
     assert.match(search, /matchedTokens > 0/);
     assert.match(search, /matchedTokens === tokens\.length/);
   });
@@ -175,7 +180,7 @@ describe('interactive site features', () => {
   it('presents a structured about page and a visible platform-aware search shortcut', () => {
     const about = read('src/pages/about.astro');
     const nav = read('src/components/CyberNav.astro');
-    const search = read('src/components/GlobalSearch.astro');
+    const search = read('src/components/ui/GlobalSearch.tsx');
 
     assert.match(about, /about-hero/);
     assert.match(about, /capability-model/);

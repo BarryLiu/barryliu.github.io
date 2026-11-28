@@ -2,6 +2,7 @@
 import CyberFooter from '../components/CyberFooter.astro';
 import CyberNav from '../components/CyberNav.astro';
 import { site } from '../data/site';
+import '../styles/heroui.css';
 import '../styles/global.css';
 
 type Props = {
@@ -21,7 +22,7 @@ const canonicalUrl = new URL(canonical, site.url).toString();
 ---
 
 <!doctype html>
-<html lang="zh-CN" data-lang={site.defaultLang} data-theme-mode="dark" data-color-theme="dark">
+<html lang="zh-CN" class="dark" data-theme="dark" data-lang={site.defaultLang} data-theme-mode="dark" data-color-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -47,10 +48,14 @@ const canonicalUrl = new URL(canonical, site.url).toString();
           localStorage.setItem('flying-fish-theme', mode);
           document.documentElement.dataset.themeMode = mode;
           document.documentElement.dataset.colorTheme = mode;
+          document.documentElement.dataset.theme = mode;
+          document.documentElement.classList.toggle('dark', mode === 'dark');
           document.documentElement.style.colorScheme = mode;
         } catch {
           const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
           document.documentElement.dataset.colorTheme = theme;
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.classList.toggle('dark', theme === 'dark');
           document.documentElement.style.colorScheme = theme;
         }
       })();

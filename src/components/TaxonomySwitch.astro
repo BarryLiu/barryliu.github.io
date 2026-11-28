@@ -1,4 +1,6 @@
 ---
+import Chip from './ui/Chip.astro';
+
 const { title, titleEn = title, hrefPrefix, items } = Astro.props as {
   title: string;
   titleEn?: string;
@@ -11,10 +13,10 @@ const { title, titleEn = title, hrefPrefix, items } = Astro.props as {
   <h2 data-i18n-zh={title} data-i18n-en={titleEn}>{title}</h2>
   <div>
     {items.map((item) => (
-      <a href={`/${hrefPrefix}/${item.slug}/`}>
+      <Chip as="a" href={`/${hrefPrefix}/${item.slug}/`}>
         <span>{item.name}</span>
         <strong>{item.count}</strong>
-      </a>
+      </Chip>
     ))}
   </div>
 </section>

@@ -1,4 +1,6 @@
 ---
+import Card from './ui/Card.astro';
+import Link from './ui/Link.astro';
 import { site } from '../data/site';
 
 const comments = site.comments;
@@ -11,7 +13,7 @@ const commentsEnabled =
   Boolean(comments.categoryId);
 ---
 
-<section id="comments" class="comments" aria-labelledby="comments-title" data-giscus-comments>
+<Card as="section" id="comments" class="comments" aria-labelledby="comments-title" data-giscus-comments>
   <h2 id="comments-title">讨论与反馈</h2>
   {commentsEnabled ? (
     <div class="comment-widget">
@@ -36,12 +38,12 @@ const commentsEnabled =
     <>
       <p>评论系统暂未启用，可先通过 GitHub 或邮箱交流。</p>
       <div class="button-row">
-        <a class="button" href={site.github}>GitHub</a>
-        <a class="button primary" href={`mailto:${site.email}`}>邮箱联系</a>
+        <Link variant="secondary" class="button" href={site.github}>GitHub</Link>
+        <Link variant="primary" class="button primary" href={`mailto:${site.email}`}>邮箱联系</Link>
       </div>
     </>
   )}
-</section>
+</Card>
 
 <script is:inline>
   // 恢复滚动位置（Giscus 登录授权后会刷新页面）
