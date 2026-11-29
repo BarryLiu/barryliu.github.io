@@ -66,14 +66,12 @@ const githubOAuthEnabled = site.features?.githubOAuth === true;
 
 <style>
   .post-shell {
-    width: min(1360px, calc(100vw - 40px));
+    width: var(--container);
+    border: 0;
+    border-radius: 0;
     padding: 64px 0 90px;
-  }
-
-  @media (max-width: 520px) {
-    .post-shell {
-      width: var(--container);
-    }
+    background: transparent;
+    box-shadow: none;
   }
 
   .post-hero {
