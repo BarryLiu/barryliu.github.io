@@ -1,0 +1,4 @@
+interface:
+  display_name: "想飞的鱼博客维护"
+  short_description: "维护本库文章、资源、页面与发布流程，遵循日期加中文标题命名及仓库协作规范"
+  default_prompt: "请使用 $barryliu-blog 按本库规范完成文章编写或站点维护，先核对文件命名与当前仓库状态。"
