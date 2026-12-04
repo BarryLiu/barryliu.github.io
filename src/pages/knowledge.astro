@@ -16,22 +16,22 @@ const knowledgePosts = posts.filter((post) =>
 
 <BaseLayout title="知识库" description="工程工具、数据库、脚本、工作笔记和技术资源知识库">
   <section class="section container">
-    <div class="section-header">
+    <div class="section-header" data-reveal>
       <div>
         <p class="eyebrow">Knowledge Base</p>
         <h1 class="section-title">知识库</h1>
       </div>
       <p class="section-desc">把工具、数据库、脚本、工作记录和学习笔记按分类与标签重新组织。</p>
     </div>
-    <Card class="knowledge-grid">
+    <div class="knowledge-grid">
       <div class="grid two">
-        {knowledgePosts.map((post) => <PostCard post={post} />)}
+        {knowledgePosts.map((post, index) => <PostCard post={post} revealDelay={Math.min(index, 7) * 45} />)}
       </div>
-      <aside>
+      <Card as="aside" class="knowledge-aside" data-spotlight data-reveal style="--reveal-delay: 80ms;">
         <TaxonomySwitch title="全部分类" hrefPrefix="category" items={categories} />
         <TaxonomySwitch title="全部标签" hrefPrefix="tag" items={tags.slice(0, 48)} />
-      </aside>
-    </Card>
+      </Card>
+    </div>
   </section>
 </BaseLayout>
 
@@ -43,13 +43,11 @@ const knowledgePosts = posts.filter((post) =>
     align-items: start;
   }
 
-  aside {
+  .knowledge-aside {
     display: grid;
     gap: 28px;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-sm);
-    padding: 20px;
-    background: rgb(9 20 36 / 60%);
+    border-radius: var(--radius-md);
+    padding: 22px;
   }
 
   @media (max-width: 920px) {

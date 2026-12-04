@@ -1,5 +1,4 @@
 ---
-import Card from '../../components/ui/Card.astro';
 import PostCard from '../../components/PostCard.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getAllPosts, getTaxonomyCounts, postsWithTaxonomy, type Post } from '../../utils/posts';
@@ -17,15 +16,15 @@ const { name, posts } = Astro.props as { name: string; posts: Post[] };
 
 <BaseLayout title={`标签：${name}`} description={`标签 ${name} 下的文章`}>
   <section class="section container">
-    <div class="section-header">
+    <div class="section-header" data-reveal>
       <div>
         <p class="eyebrow">Tag</p>
         <h1 class="section-title">#{name}</h1>
       </div>
       <p class="section-desc">共 {posts.length} 篇文章。</p>
     </div>
-    <Card class="grid three">
-      {posts.map((post) => <PostCard post={post} />)}
-    </Card>
+    <div class="grid three">
+      {posts.map((post, index) => <PostCard post={post} revealDelay={Math.min(index, 8) * 45} />)}
+    </div>
   </section>
 </BaseLayout>

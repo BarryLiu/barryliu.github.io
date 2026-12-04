@@ -93,30 +93,37 @@ const { compact = false } = Astro.props;
   .theme-toggle {
     display: inline-flex;
     min-width: 44px;
-    height: 40px;
+    min-height: 38px;
+    height: 38px;
     cursor: pointer;
     align-items: center;
     justify-content: center;
     gap: 7px;
-    border: 1px solid var(--color-line-strong);
+    border: 1px solid var(--color-line);
     border-radius: 999px;
     padding: 0 11px;
     background: var(--control-background);
-    color: var(--color-text);
+    color: var(--color-muted);
     font: inherit;
     font-size: 0.76rem;
-    font-weight: 800;
+    font-weight: 650;
   }
 
   .theme-toggle:hover {
-    border-color: var(--color-cyan);
-    box-shadow: var(--shadow-glow);
+    border-color: var(--color-line-strong);
+    color: var(--color-text);
+    box-shadow: var(--nav-item-shadow);
   }
 
   .theme-icon {
-    width: 17px;
-    height: 17px;
+    width: 16px;
+    height: 16px;
     fill: currentColor;
+    transition: transform 320ms var(--ease-spring);
+  }
+
+  .theme-toggle:hover .theme-icon {
+    transform: rotate(16deg) scale(1.06);
   }
 
   [data-theme-icon-light],

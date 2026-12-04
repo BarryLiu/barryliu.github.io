@@ -71,6 +71,13 @@ const canonicalUrl = new URL(canonical, site.url).toString();
         }
       })();
     </script>
+    <script is:inline>
+      (() => {
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('motion-ready');
+        }
+      })();
+    </script>
   </head>
   <body>
     <CyberNav />
@@ -78,5 +85,92 @@ const canonicalUrl = new URL(canonical, site.url).toString();
       <slot />
     </main>
     <CyberFooter />
+    <script is:inline>
+      (() => {
+        if (window.__flyingFishMotionLoaded) return;
+        window.__flyingFishMotionLoaded = true;
+
+        const reduceMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const revealAll = () => {
+          document.querySelectorAll('[data-reveal]').forEach((el) => {
+            el.setAttribute('data-revealed', 'true');
+          });
+        };
+
+        const initReveals = () => {
+          const nodes = Array.from(document.querySelectorAll('[data-reveal]'));
+          if (!nodes.length) return;
+          if (reduceMotion() || typeof IntersectionObserver === 'undefined') {
+            revealAll();
+            return;
+          }
+
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                entry.target.setAttribute('data-revealed', 'true');
+                observer.unobserve(entry.target);
+              });
+            },
+            { threshold: 0.06, rootMargin: '0px 0px -28px 0px' },
+          );
+
+          nodes.forEach((el) => {
+            if (el.getAttribute('data-revealed') === 'true') return;
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight * 0.94) {
+              el.setAttribute('data-revealed', 'true');
+              return;
+            }
+            observer.observe(el);
+          });
+        };
+
+        const initSpotlights = () => {
+          if (reduceMotion() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+          let frame = 0;
+          let activeCard = null;
+          let clientX = 0;
+          let clientY = 0;
+
+          const update = () => {
+            frame = 0;
+            if (!activeCard) return;
+            const rect = activeCard.getBoundingClientRect();
+            activeCard.style.setProperty('--mx', `${clientX - rect.left}px`);
+            activeCard.style.setProperty('--my', `${clientY - rect.top}px`);
+          };
+
+          document.addEventListener(
+            'pointermove',
+            (event) => {
+              const target = event.target instanceof Element ? event.target.closest('[data-spotlight]') : null;
+              if (!(target instanceof HTMLElement)) {
+                activeCard = null;
+                return;
+              }
+              activeCard = target;
+              clientX = event.clientX;
+              clientY = event.clientY;
+              if (!frame) frame = requestAnimationFrame(update);
+            },
+            { passive: true },
+          );
+        };
+
+        const boot = () => {
+          initReveals();
+          initSpotlights();
+        };
+
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', boot, { once: true });
+        } else {
+          boot();
+        }
+        document.addEventListener('astro:page-load', initReveals);
+      })();
+    </script>
   </body>
 </html>

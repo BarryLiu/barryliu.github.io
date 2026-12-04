@@ -21,7 +21,8 @@ import { site } from '../data/site';
   .footer {
     border-top: 1px solid var(--color-line);
     padding: 36px 0;
-    background: rgb(2 6 23 / 68%);
+    background: color-mix(in srgb, var(--color-bg) 76%, transparent);
+    backdrop-filter: blur(12px);
   }
 
   .footer-inner {
@@ -34,20 +35,24 @@ import { site } from '../data/site';
   p {
     margin: 0;
     color: var(--color-muted);
-    font-size: 0.9rem;
+    font-size: 0.88rem;
   }
 
   nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 14px;
     justify-content: flex-end;
   }
 
-  a {
-    color: #c6d6e1;
-    font-size: 0.88rem;
-    font-weight: 700;
+  nav a {
+    color: var(--color-muted);
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  nav a:hover {
+    color: var(--color-text);
   }
 
   @media (max-width: 760px) {

@@ -1,5 +1,4 @@
 ---
-import Card from '../components/ui/Card.astro';
 import PostCard from '../components/PostCard.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getAllPosts } from '../utils/posts';
@@ -12,15 +11,15 @@ const posts = (await getAllPosts()).filter((post) =>
 
 <BaseLayout title="AI 笔记" description="AI 学习路线、RAG、智能体、多模态和工程实践文章">
   <section class="section container">
-    <div class="section-header">
+    <div class="section-header" data-reveal>
       <div>
         <p class="eyebrow">AI Notes</p>
         <h1 class="section-title">AI 笔记</h1>
       </div>
       <p class="section-desc">围绕 AI 学习路线、RAG、智能体、多模态和工程应用组织的专题文章。</p>
     </div>
-    <Card class="grid three">
-      {posts.map((post) => <PostCard post={post} />)}
-    </Card>
+    <div class="grid three">
+      {posts.map((post, index) => <PostCard post={post} revealDelay={Math.min(index, 8) * 45} />)}
+    </div>
   </section>
 </BaseLayout>

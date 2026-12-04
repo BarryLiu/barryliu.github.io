@@ -17,7 +17,7 @@ const posts = (await getAllPosts()).map((post) => ({
 
 <BaseLayout title="我的收藏" description="使用 GitHub OAuth 登录后同步到 Cloudflare KV 的文章收藏">
   <section class="section container">
-    <div class="section-header">
+    <div class="section-header" data-reveal>
       <div>
         <p class="eyebrow">Favorites</p>
         <h1 class="section-title">我的收藏</h1>
@@ -25,8 +25,8 @@ const posts = (await getAllPosts()).map((post) => ({
       <p class="section-desc">登录 GitHub 后，收藏会同步保存在 Cloudflare KV，换设备也能继续阅读。</p>
     </div>
 
-    <Card class="favorites-shell" data-favorites-app>
-      <div class="favorites-toolbar">
+    <Card variant="transparent" class="favorites-shell" data-favorites-app>
+      <Card class="favorites-toolbar" data-spotlight>
         <div>
           <p class="toolbar-label">同步状态</p>
           <p class="toolbar-status" data-favorites-status>正在连接 GitHub 账号...</p>
@@ -35,7 +35,7 @@ const posts = (await getAllPosts()).map((post) => ({
           <Link variant="primary" class="button primary" href="/api/auth/github/start?returnTo=/favorites/" data-login-link>GitHub 登录</Link>
           <Link variant="secondary" class="button" href="/api/auth/logout?returnTo=/favorites/" data-logout-link hidden>退出登录</Link>
         </div>
-      </div>
+      </Card>
 
       <div class="favorites-empty" data-favorites-empty hidden>
         <p>还没有同步收藏。打开任意文章，点击右下角收藏按钮即可加入这里。</p>
@@ -83,6 +83,7 @@ const posts = (await getAllPosts()).map((post) => ({
       const article = document.createElement('article');
       article.className = 'card card--default favorite-card';
       article.dataset.heroui = 'card';
+      article.dataset.spotlight = '';
       article.innerHTML = `
         <span class="chip chip--soft favorite-category" data-heroui="chip"></span>
         <h2><a></a></h2>
@@ -164,13 +165,12 @@ const posts = (await getAllPosts()).map((post) => ({
 
   .favorites-toolbar {
     display: flex;
+    flex-direction: row;
     justify-content: space-between;
     gap: 20px;
     align-items: center;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-sm);
-    padding: 18px;
-    background: rgb(9 20 36 / 68%);
+    border-radius: var(--radius-md);
+    padding: 20px 24px;
   }
 
   .toolbar-label,
@@ -180,23 +180,26 @@ const posts = (await getAllPosts()).map((post) => ({
   }
 
   .toolbar-label {
-    color: var(--color-magenta);
-    font-size: 0.76rem;
-    font-weight: 800;
+    color: var(--color-cyan);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
   .toolbar-status {
-    color: #dffbff;
-    font-weight: 700;
+    margin-top: 4px;
+    color: var(--color-text);
+    font-weight: 650;
   }
 
   .favorites-empty {
-    border: 1px dashed rgb(40 247 255 / 36%);
-    border-radius: var(--radius-sm);
-    padding: 22px;
+    border: 1px dashed var(--color-line-strong);
+    border-radius: var(--radius-md);
+    padding: 28px 24px;
     color: var(--color-muted);
-    background: rgb(2 6 23 / 46%);
+    background: var(--surface-soft);
   }
 
   .favorites-list {
@@ -208,19 +211,28 @@ const posts = (await getAllPosts()).map((post) => ({
   :global(.favorite-card) {
     display: grid;
     gap: 12px;
+    border-radius: var(--radius-md);
+    padding: 22px;
+  }
+
+  :global(.favorite-card:hover) {
+    border-color: var(--color-line-strong);
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-3px);
   }
 
   :global(.favorite-category) {
     width: fit-content;
-    color: var(--color-magenta);
-    font-size: 0.75rem;
-    font-weight: 800;
+    color: var(--color-cyan);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 700;
   }
 
   :global(.favorite-card h2) {
     margin: 0;
-    font-size: 1.2rem;
-    line-height: 1.35;
+    font-size: 1.18rem;
+    line-height: 1.38;
   }
 
   :global(.favorite-desc) {
@@ -234,6 +246,7 @@ const posts = (await getAllPosts()).map((post) => ({
     flex-wrap: wrap;
     gap: 10px;
     color: var(--color-subtle);
+    font-family: var(--font-mono);
     font-size: 0.78rem;
   }
 

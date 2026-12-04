@@ -13,7 +13,7 @@ const posts = await getAllPosts();
 const latestPosts = posts.slice(0, 4);
 const aiPosts = posts.filter((post) =>
   post.data.categories.includes('ailearn') || post.data.tags.some((tag) => ['AI', 'RAG', 'Agent'].includes(tag)),
-).slice(0, 3);
+).slice(0, 6);
 const categories = getTaxonomyCounts(posts, 'categories').slice(0, 18);
 const tags = getTaxonomyCounts(posts, 'tags').slice(0, 24);
 const featuredProject = projects.find((project) => project.featured) ?? projects[0];
@@ -25,7 +25,7 @@ const compactProjects = projects.filter((project) => project.id !== featuredProj
     <CyberHero postCount={posts.length} />
 
     <section id="projects" class="section container">
-      <div class="section-header">
+      <div class="section-header" data-reveal>
         <div>
           <p class="eyebrow" data-i18n-zh="项目雷达" data-i18n-en="Project Radar">项目雷达</p>
           <h2 class="section-title" data-i18n-zh="个人项目展示区" data-i18n-en="Personal project dock">个人项目展示区</h2>
@@ -39,15 +39,15 @@ const compactProjects = projects.filter((project) => project.id !== featuredProj
         </p>
       </div>
       <div class="project-grid">
-        <ProjectCard project={featuredProject} featured />
+        <ProjectCard project={featuredProject} featured revealDelay={0} />
         <div class="compact-projects">
-          {compactProjects.map((project) => <ProjectCard project={project} />)}
+          {compactProjects.map((project, index) => <ProjectCard project={project} revealDelay={(index + 1) * 65} />)}
         </div>
       </div>
     </section>
 
     <section class="section container">
-      <div class="section-header">
+      <div class="section-header" data-reveal>
         <div>
           <p class="eyebrow" data-i18n-zh="最新笔记" data-i18n-en="Latest Notes">最新笔记</p>
           <h2 class="section-title" data-i18n-zh="最新文章" data-i18n-en="Recent transmissions">最新文章</h2>
@@ -63,17 +63,28 @@ const compactProjects = projects.filter((project) => project.id !== featuredProj
       <div class="article-topic-grid">
         <div class="article-list">
           {latestPosts.map((post, index) => (
-            <Card as="a" class="article-row" href={postUrl(post)} variant="secondary">
+            <Card
+              as="a"
+              class="article-row"
+              href={postUrl(post)}
+              variant="secondary"
+              data-spotlight
+              data-reveal
+              style={`--reveal-delay: ${index * 60}ms;`}
+            >
               <span class="article-index">{String(index + 1).padStart(2, '0')}</span>
               <span class="article-text">
                 <strong>{post.data.title}</strong>
-                <small>{formatDate(post.data.date)} / {getPrimaryCategory(post)}</small>
+                <small>{formatDate(post.data.date)} · {getPrimaryCategory(post)}</small>
               </span>
-              <em data-i18n-zh="打开" data-i18n-en="OPEN">打开</em>
+              <em class="article-open">
+                <span data-i18n-zh="打开" data-i18n-en="OPEN">打开</span>
+                <span class="open-arrow" aria-hidden="true">→</span>
+              </em>
             </Card>
           ))}
         </div>
-        <Card as="aside" class="topic-teaser">
+        <Card as="aside" class="topic-teaser" data-spotlight data-reveal style="--reveal-delay: 100ms;">
           <p class="eyebrow">Topic Cloud</p>
           <h3 data-i18n-zh="从项目回到知识地图" data-i18n-en="From projects back to the knowledge map">从项目回到知识地图</h3>
           <p
@@ -88,15 +99,18 @@ const compactProjects = projects.filter((project) => project.id !== featuredProj
             ))}
           </div>
           <div class="mini-logo-card">
-            <span aria-hidden="true"></span>
-            <strong>Flying Fish System</strong>
+            <span class="prism-emblem" aria-hidden="true"></span>
+            <div class="mini-logo-copy">
+              <strong>Flying Fish System</strong>
+              <small>Astro · Markdown · Notes</small>
+            </div>
           </div>
         </Card>
       </div>
     </section>
 
     <section class="section container split">
-      <Card class="ai-panel">
+      <Card class="ai-panel" data-spotlight data-reveal>
         <div>
           <p class="eyebrow">AI Notes</p>
           <h2 class="section-title" data-i18n-zh="AI 学习主线" data-i18n-en="AI learning route">AI 学习主线</h2>
@@ -104,14 +118,18 @@ const compactProjects = projects.filter((project) => project.id !== featuredProj
         </div>
         <div class="ai-route-list">
           {aiPosts.map((post) => (
-            <Link href={postUrl(post)}>
+            <Link class="ai-route-item" href={postUrl(post)}>
               <strong>{post.data.title}</strong>
               <span>{formatDate(post.data.date)}</span>
             </Link>
           ))}
         </div>
+        <Link class="ai-route-more" href="/ai-notes/">
+          <span data-i18n-zh="查看全部 AI 笔记" data-i18n-en="Browse all AI notes">查看全部 AI 笔记</span>
+          <span class="open-arrow" aria-hidden="true">→</span>
+        </Link>
       </Card>
-      <Card as="section" class="taxonomy-stack">
+      <Card as="section" class="taxonomy-stack" data-spotlight data-reveal style="--reveal-delay: 90ms;">
         <TaxonomySwitch title="分类入口" titleEn="Categories" hrefPrefix="category" items={categories} />
         <TaxonomySwitch title="高频标签" titleEn="Frequent tags" hrefPrefix="tag" items={tags} />
       </Card>
@@ -132,7 +150,7 @@ const compactProjects = projects.filter((project) => project.id !== featuredProj
     z-index: -1;
     width: 1px;
     pointer-events: none;
-    background: linear-gradient(180deg, transparent, rgb(40 247 255 / 28%), transparent);
+    background: linear-gradient(180deg, transparent, var(--color-line), transparent);
     content: "";
   }
 
@@ -146,26 +164,26 @@ const compactProjects = projects.filter((project) => project.id !== featuredProj
 
   .project-grid {
     display: grid;
-    grid-template-columns: 560px minmax(0, 1fr);
-    gap: 26px;
+    grid-template-columns: 548px minmax(0, 1fr);
+    gap: 24px;
     align-items: stretch;
   }
 
   .compact-projects {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px 26px;
+    gap: 20px 24px;
   }
 
   .article-topic-grid {
     display: grid;
-    grid-template-columns: minmax(0, 820px) minmax(360px, 1fr);
-    gap: 30px;
+    grid-template-columns: minmax(0, 820px) minmax(350px, 1fr);
+    gap: 26px;
   }
 
   .article-list {
     display: grid;
-    gap: 16px;
+    gap: 14px;
   }
 
   .article-row {
@@ -173,23 +191,40 @@ const compactProjects = projects.filter((project) => project.id !== featuredProj
     grid-template-columns: 42px minmax(0, 1fr) auto;
     gap: 18px;
     align-items: center;
-    min-height: 82px;
+    min-height: 86px;
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-sm);
-    padding: 16px;
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
     background: var(--surface-card);
+  }
+
+  .article-row:hover {
+    border-color: var(--color-line-strong);
+    background: var(--surface-card-hover);
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
   }
 
   .article-index {
     display: grid;
-    width: 42px;
-    height: 42px;
+    width: 40px;
+    height: 40px;
     place-items: center;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--color-cyan), var(--color-lime));
-    color: #06111f;
-    font-size: 0.82rem;
-    font-weight: 900;
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    background: var(--surface-soft);
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    transition: border-color 220ms ease, background-color 220ms ease, color 220ms ease;
+  }
+
+  .article-row:hover .article-index {
+    border-color: color-mix(in srgb, var(--color-cyan) 42%, var(--color-line));
+    background: color-mix(in srgb, var(--color-cyan) 12%, var(--surface-soft));
+    color: var(--color-cyan);
   }
 
   .article-text {
@@ -199,18 +234,45 @@ const compactProjects = projects.filter((project) => project.id !== featuredProj
 
   .article-text strong {
     color: var(--color-text);
-    line-height: 1.35;
+    font-size: 1.02rem;
+    font-weight: 650;
+    line-height: 1.4;
+    transition: color 200ms ease;
+  }
+
+  .article-row:hover .article-text strong {
+    color: var(--color-cyan);
   }
 
   .article-text small {
-    color: var(--color-muted);
+    color: var(--color-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
   }
 
-  .article-row em {
-    color: var(--color-lime);
+  .article-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--color-muted);
+    font-family: var(--font-mono);
     font-size: 0.78rem;
     font-style: normal;
-    font-weight: 900;
+    font-weight: 650;
+    transition: color 200ms ease;
+  }
+
+  .open-arrow {
+    display: inline-block;
+    transition: transform 240ms var(--ease-spring);
+  }
+
+  .article-row:hover .article-open {
+    color: var(--color-cyan);
+  }
+
+  .article-row:hover .open-arrow {
+    transform: translateX(4px);
   }
 
   .topic-teaser,
@@ -219,69 +281,103 @@ const compactProjects = projects.filter((project) => project.id !== featuredProj
     align-content: start;
     gap: 18px;
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-sm);
-    padding: 24px;
-    background:
-      radial-gradient(circle at 88% 20%, rgb(255 71 223 / 10%), transparent 16rem),
-      var(--surface-card);
+    border-radius: var(--radius-md);
+    padding: 26px;
+    background: var(--surface-card);
+  }
+
+  .topic-teaser:hover,
+  .ai-panel:hover,
+  .taxonomy-stack:hover {
+    border-color: var(--color-line-strong);
   }
 
   .topic-teaser h3 {
     margin: 0;
-    font-size: 1.55rem;
+    font-size: 1.42rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
 
   .topic-teaser p,
   .ai-panel p {
     margin: 0;
     color: var(--color-muted);
+    font-size: 0.94rem;
+    line-height: 1.7;
   }
 
   .topic-cloud {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 9px;
   }
 
   .topic-cloud a {
     border: 1px solid var(--color-line);
     border-radius: 999px;
-    padding: 7px 11px;
+    padding: 6px 13px;
     background: var(--surface-soft);
     color: var(--color-text);
     font-size: 0.82rem;
-    font-weight: 800;
+    font-weight: 650;
   }
 
   .mini-logo-card {
     display: flex;
-    min-height: 118px;
+    min-height: 102px;
     align-items: center;
     gap: 18px;
-    border: 1px solid var(--color-line-strong);
-    border-radius: var(--radius-sm);
-    padding: 18px;
+    margin-top: 4px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
     background: var(--surface-soft);
+    box-shadow: var(--glass-rim);
   }
 
-  .mini-logo-card span {
-    width: 70px;
-    height: 70px;
+  .prism-emblem {
+    position: relative;
+    flex: 0 0 56px;
+    width: 56px;
+    height: 56px;
+    border: 1px solid color-mix(in srgb, var(--color-cyan) 36%, var(--color-line));
     border-radius: 50%;
     background:
-      radial-gradient(circle at 62% 45%, #fff 0 4px, transparent 5px),
-      conic-gradient(from 220deg, var(--color-cyan), var(--color-lime), var(--color-magenta), var(--color-cyan));
-    box-shadow: var(--shadow-glow);
+      radial-gradient(circle at 35% 32%, rgb(255 255 255 / 45%), transparent 46%),
+      conic-gradient(
+        from 200deg,
+        color-mix(in srgb, var(--color-cyan) 55%, transparent),
+        color-mix(in srgb, var(--color-text) 16%, transparent) 140deg,
+        color-mix(in srgb, var(--color-cyan) 12%, transparent) 240deg,
+        color-mix(in srgb, var(--color-cyan) 55%, transparent)
+      );
+    box-shadow: inset 0 1px 1px rgb(255 255 255 / 35%), 0 8px 22px color-mix(in srgb, var(--color-cyan) 16%, transparent);
+    animation: prism-spin 16s linear infinite;
   }
 
-  .mini-logo-card strong {
+  .mini-logo-copy {
+    display: grid;
+    gap: 2px;
+  }
+
+  .mini-logo-copy strong {
     color: var(--color-text);
+    font-size: 0.96rem;
+    font-weight: 680;
+    letter-spacing: -0.01em;
+  }
+
+  .mini-logo-copy small {
+    color: var(--color-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
   }
 
   .split {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(280px, 0.48fr);
-    gap: 34px;
+    gap: 28px;
     align-items: start;
   }
 
@@ -294,35 +390,82 @@ const compactProjects = projects.filter((project) => project.id !== featuredProj
     gap: 10px;
   }
 
-  .ai-route-list a {
+  .ai-route-item {
     display: grid;
+    width: 100%;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 12px;
+    align-items: center;
+    gap: 14px;
     border: 1px solid var(--color-line);
     border-radius: var(--radius-sm);
-    padding: 13px 14px;
+    padding: 14px 16px;
     background: var(--surface-soft);
   }
 
-  .ai-route-list strong {
-    color: var(--color-text);
+  .ai-route-item:hover {
+    border-color: var(--color-line-strong);
+    background: color-mix(in srgb, var(--color-cyan) 7%, var(--surface-soft));
+    transform: translateX(3px);
   }
 
-  .ai-route-list span {
+  .ai-route-item strong {
+    color: var(--color-text);
+    font-size: 0.95rem;
+    font-weight: 620;
+    transition: color 180ms ease;
+  }
+
+  .ai-route-item:hover strong {
+    color: var(--color-cyan);
+  }
+
+  .ai-route-item span {
     color: var(--color-subtle);
-    font-size: 0.82rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  .ai-route-more {
+    display: inline-flex;
+    width: fit-content;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    color: var(--color-cyan);
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    font-weight: 650;
+  }
+
+  .ai-route-more:hover .open-arrow {
+    transform: translateX(4px);
   }
 
   .taxonomy-stack {
     display: grid;
     gap: 28px;
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-sm);
-    padding: 22px;
+    border-radius: var(--radius-md);
+    padding: 24px;
     background: var(--surface-card);
   }
 
-  @media (max-width: 900px) {
+  @keyframes prism-spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .prism-emblem {
+      animation: none !important;
+    }
+  }
+
+  @media (max-width: 1040px) {
     .project-grid,
     .compact-projects,
     .article-topic-grid,

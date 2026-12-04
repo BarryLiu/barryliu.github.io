@@ -12,6 +12,7 @@
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-sm);
   background: var(--surface-card);
+  box-shadow: var(--shadow-glow);
 }
 
 .python-source figcaption,
@@ -72,7 +73,7 @@
   margin-left: 74px;
   border-top: 1px dashed var(--color-line);
   padding: 12px 16px;
-  background: color-mix(in srgb, var(--surface-card) 82%, var(--color-lime) 3%);
+  background: color-mix(in srgb, var(--surface-card) 86%, var(--color-lime) 3%);
 }
 
 .notebook-output pre {
@@ -109,20 +110,22 @@
 html {
   min-width: 320px;
   scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
   background:
     linear-gradient(90deg, var(--page-grid-line) 1px, transparent 1px),
     linear-gradient(0deg, var(--page-grid-line) 1px, transparent 1px),
-    radial-gradient(circle at -4% -3%, var(--page-cyan-glow), transparent 34rem),
-    radial-gradient(circle at 106% -2%, var(--page-magenta-glow), transparent 34rem),
-    radial-gradient(circle at 50% 56rem, var(--page-lime-glow), transparent 36rem),
+    radial-gradient(ellipse 68% 42% at 14% -4%, var(--page-cyan-glow), transparent 68%),
+    radial-gradient(ellipse 52% 36% at 88% 4%, var(--page-magenta-glow), transparent 66%),
+    radial-gradient(ellipse 56% 34% at 50% 62rem, var(--page-lime-glow), transparent 70%),
     var(--page-background);
-  background-size: 160px 160px, 160px 160px, auto, auto, auto;
+  background-size: 96px 96px, 96px 96px, auto, auto, auto;
   color: var(--color-text);
   font-family: var(--font-sans);
   line-height: 1.7;
@@ -162,42 +165,56 @@ pre {
 }
 
 .section {
-  padding: 72px 0;
+  padding: 68px 0;
 }
 
 .section-header {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(240px, 0.6fr);
-  gap: 32px;
+  grid-template-columns: minmax(0, 0.85fr) minmax(240px, 0.65fr);
+  gap: 28px;
   align-items: end;
-  margin-bottom: 28px;
+  margin-bottom: 30px;
 }
 
 .eyebrow {
-  margin: 0 0 8px;
-  color: var(--color-magenta);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  color: var(--color-cyan);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+}
+
+.eyebrow::before {
+  width: 14px;
+  height: 1px;
+  background: color-mix(in srgb, var(--color-cyan) 62%, transparent);
+  content: "";
 }
 
 .section-title {
   margin: 0;
   color: var(--color-text);
-  font-size: clamp(2rem, 5vw, 2.85rem);
-  line-height: 1.14;
+  font-size: clamp(1.85rem, 4.2vw, 2.55rem);
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  line-height: 1.16;
 }
 
 .section-desc {
   margin: 0;
   color: var(--color-muted);
-  font-size: 0.98rem;
+  font-size: 0.96rem;
+  line-height: 1.72;
 }
 
 .grid {
   display: grid;
-  gap: 18px;
+  gap: 20px;
 }
 
 .grid.two {
@@ -215,12 +232,6 @@ pre {
   align-items: center;
 }
 
-.button.primary {
-  border-color: transparent;
-  background: linear-gradient(135deg, var(--color-cyan), var(--color-lime));
-  color: #06111f;
-}
-
 .chip-list {
   display: flex;
   flex-wrap: wrap;
@@ -229,20 +240,23 @@ pre {
 
 .prose {
   color: var(--color-text);
-  font-size: 0.98rem;
+  font-size: 1rem;
+  line-height: 1.82;
 }
 
 .prose h2,
 .prose h3,
 .prose h4 {
-  margin-top: 2.2em;
+  margin-top: 2.25em;
   color: var(--color-text);
-  line-height: 1.25;
+  letter-spacing: -0.015em;
+  line-height: 1.28;
+  scroll-margin-top: 108px;
 }
 
 .prose h2 {
   border-bottom: 1px solid var(--color-line);
-  padding-bottom: 0.35em;
+  padding-bottom: 0.4em;
   font-size: 1.48rem;
 }
 
@@ -252,56 +266,62 @@ pre {
 
 .prose a {
   color: var(--color-cyan);
-  border-bottom: 1px solid rgb(40 247 255 / 36%);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-cyan) 38%, transparent);
+  transition: border-color 180ms ease, color 180ms ease;
+}
+
+.prose a:hover {
+  border-bottom-color: var(--color-cyan);
 }
 
 .prose p,
 .prose ul,
 .prose ol,
 .prose blockquote {
-  margin: 1.1em 0;
+  margin: 1.15em 0;
 }
 
 .prose blockquote {
   border-left: 3px solid var(--color-cyan);
-  padding: 0.2rem 0 0.2rem 1rem;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  padding: 0.55rem 1.1rem;
   color: var(--color-muted);
-  background: rgb(40 247 255 / 5%);
+  background: color-mix(in srgb, var(--color-cyan) 6%, transparent);
 }
 
 .prose pre {
   overflow-x: auto;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-sm);
-  padding: 16px;
+  padding: 16px 18px;
   background: var(--color-panel-strong);
+  box-shadow: var(--glass-rim);
 }
 
 .prose code:not(pre code) {
   border: 1px solid var(--color-line);
   border-radius: 6px;
-  padding: 0.1em 0.35em;
-  background: var(--color-panel);
+  padding: 0.12em 0.4em;
+  background: var(--surface-soft);
+  font-size: 0.9em;
 }
 
 :root[data-color-theme='light'] body {
-  background-size: 160px 160px, 160px 160px, auto, auto, auto;
+  background-size: 96px 96px, 96px 96px, auto, auto, auto;
 }
 
 :root[data-color-theme='light'] :is(
   .radar,
   .comments,
-  .favorites-shell,
   .favorites-toolbar,
   .favorites-empty,
   .ai-panel,
-  .knowledge-grid > *,
   .about,
   .footer
 ) {
-  background-color: var(--color-panel) !important;
+  background-color: var(--color-panel);
   color: var(--color-text);
-  box-shadow: 0 18px 48px rgb(36 88 108 / 12%), var(--shadow-glow);
+  box-shadow: var(--shadow-glow);
 }
 
 :root[data-color-theme='light'] :is(
@@ -314,15 +334,14 @@ pre {
   .footer,
   .footer a
 ) {
-  color: var(--color-muted) !important;
+  color: var(--color-muted);
 }
 
 :root[data-color-theme='light'] :is(
   .mobile-panel,
   .search-dialog
 ) {
-  background: var(--color-panel-strong) !important;
-  color: var(--color-text) !important;
+  color: var(--color-text);
 }
 
 .prose table {
@@ -335,7 +354,7 @@ pre {
 .prose th,
 .prose td {
   border: 1px solid var(--color-line);
-  padding: 8px 10px;
+  padding: 8px 12px;
 }
 
 @media (max-width: 860px) {
@@ -355,7 +374,7 @@ pre {
     --container: min(100vw - 28px, 1120px);
   }
 
-  .button {
+  .button-row .button {
     width: 100%;
   }
 }

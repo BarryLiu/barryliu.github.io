@@ -1,5 +1,4 @@
 ---
-import Card from '../components/ui/Card.astro';
 import PostCard from '../components/PostCard.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getAllPosts, groupPostsByYear } from '../utils/posts';
@@ -10,35 +9,58 @@ const groups = groupPostsByYear(posts);
 
 <BaseLayout title="归档" description="想飞的鱼博客文章归档">
   <section class="section container">
-    <div class="section-header">
+    <div class="section-header" data-reveal>
       <div>
         <p class="eyebrow">Archive</p>
         <h1 class="section-title">文章归档</h1>
       </div>
       <p class="section-desc">共 {posts.length} 篇 Markdown 文章，按年份倒序整理。</p>
     </div>
-    <Card class="archive">
+    <div class="archive">
       {groups.map(([year, yearPosts]) => (
-        <section>
-          <h2>{year}</h2>
+        <section class="archive-year" data-reveal>
+          <div class="archive-year-head">
+            <h2>{year}</h2>
+            <span>{yearPosts.length} 篇</span>
+          </div>
           <div class="grid two">
             {yearPosts.map((post) => <PostCard post={post} />)}
           </div>
         </section>
       ))}
-    </Card>
+    </div>
   </section>
 </BaseLayout>
 
 <style>
   .archive {
     display: grid;
-    gap: 42px;
+    gap: 48px;
+  }
+
+  .archive-year-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--color-line);
   }
 
   h2 {
-    margin: 0 0 16px;
-    color: var(--color-cyan);
-    font-size: 2rem;
+    margin: 0;
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .archive-year-head span {
+    color: var(--color-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
   }
 </style>

@@ -3,40 +3,291 @@
 @import "@heroui/styles";
 @source "../";
 
-:root, :root[data-theme] {
+:root,
+:root[data-theme],
+:root[data-theme='dark'],
+:root[data-theme='light'],
+:root.dark {
   --background: var(--color-bg);
   --foreground: var(--color-text);
-  --surface: var(--color-panel-strong);
+  --surface: var(--surface-card);
   --surface-foreground: var(--color-text);
-  --surface-secondary: var(--color-bg-soft);
+  --surface-hover: var(--surface-card-hover);
+  --surface-secondary: var(--surface-soft);
   --surface-secondary-foreground: var(--color-text);
-  --surface-tertiary: var(--color-panel-strong);
+  --surface-tertiary: var(--color-panel);
   --surface-tertiary-foreground: var(--color-text);
-  --overlay: var(--color-panel-strong);
+  --overlay: var(--surface-strong);
   --overlay-foreground: var(--color-text);
   --muted: var(--color-muted);
   --accent: var(--color-cyan);
   --accent-foreground: var(--color-bg);
-  --accent-soft: color-mix(in srgb, var(--color-cyan) 12%, transparent);
+  --accent-hover: color-mix(in srgb, var(--color-cyan) 88%, #ffffff);
+  --accent-soft: color-mix(in srgb, var(--color-cyan) 11%, transparent);
   --accent-soft-foreground: var(--color-cyan);
-  --default: var(--color-bg-soft);
+  --default: var(--control-background);
   --default-foreground: var(--color-text);
+  --default-hover: color-mix(in srgb, var(--color-cyan) 9%, var(--control-background));
   --border: var(--color-line);
   --separator: var(--color-line);
-  --field-background: var(--color-bg-soft);
+  --link: var(--color-text);
+  --field-background: var(--surface-soft);
   --field-foreground: var(--color-text);
   --field-placeholder: var(--color-muted);
   --field-border: var(--color-line-strong);
   --focus: var(--color-cyan);
+  --surface-shadow: var(--shadow-glow);
+  --overlay-shadow: 0 28px 80px rgb(0 0 0 / 48%), var(--glass-rim-strong);
   --radius: 0.75rem;
 }
 
-/* Static HeroUI adapters use native semantics and need no hydration. */
-[data-heroui] { min-width: 0; }
-a[data-heroui='link'] { white-space: normal; }
-[data-heroui='chip'] { max-width: 100%; white-space: normal; }
-button[data-heroui]:disabled { opacity: 0.5; cursor: not-allowed; }
-[data-heroui]:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+/* Static HeroUI adapters: refined frosted-glass surface, pointer spotlight & tactile transitions. */
+[data-heroui] {
+  min-width: 0;
+}
+
+/* Card glass material & subtle interactive rim (zero-specificity base so component layouts like sticky TOC override cleanly) */
+:where([data-heroui='card']:not(.card--transparent)) {
+  border: 1px solid var(--color-line);
+  background-color: var(--surface-card);
+  box-shadow: var(--shadow-glow);
+  backdrop-filter: blur(16px) saturate(135%);
+  -webkit-backdrop-filter: blur(16px) saturate(135%);
+  transition:
+    transform 320ms var(--ease-out-expo),
+    border-color 260ms ease,
+    box-shadow 320ms var(--ease-out-expo),
+    background-color 260ms ease;
+}
+
+[data-heroui='card'].card--transparent {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Subtle pointer-following specular gleam on spotlight-enabled cards */
+[data-spotlight] {
+  position: relative;
+  overflow: hidden;
+  --mx: 50%;
+  --my: 0%;
+  --spotlight-opacity: 0;
+}
+
+[data-spotlight]::after {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mx) var(--my),
+    var(--spotlight-color),
+    transparent 62%
+  );
+  opacity: var(--spotlight-opacity);
+  pointer-events: none;
+  transition: opacity 320ms ease;
+  content: "";
+}
+
+[data-spotlight] > * {
+  position: relative;
+  z-index: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-spotlight]:hover {
+    --spotlight-opacity: 1;
+  }
+}
+
+/* Link normalization: avoid HeroUI's default w-fit collapse & muted gray hover underline */
+a[data-heroui='link'] {
+  white-space: normal;
+  text-decoration: none;
+  color: inherit;
+  transition:
+    color 200ms ease,
+    border-color 220ms ease,
+    background-color 220ms ease,
+    box-shadow 260ms var(--ease-out-expo),
+    transform 260ms var(--ease-out-expo);
+}
+
+a[data-heroui='link']:hover,
+a[data-heroui='link']:active {
+  text-decoration: none;
+}
+
+/* Buttons & button-styled links: tactile frosted glass + smooth shimmer on primary */
+[data-heroui='button'],
+a[data-heroui='link'].button {
+  position: relative;
+  overflow: hidden;
+  min-height: 44px;
+  height: auto;
+  padding: 10px 20px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 999px;
+  background: var(--control-background);
+  color: var(--color-text);
+  font-size: 0.9rem;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+  box-shadow: var(--glass-rim);
+  transition:
+    transform 260ms var(--ease-spring),
+    border-color 220ms ease,
+    background 240ms ease,
+    box-shadow 280ms var(--ease-out-expo),
+    color 200ms ease;
+}
+
+a[data-heroui='link'].button:hover,
+[data-heroui='button']:not(:disabled):hover {
+  border-color: color-mix(in srgb, var(--color-cyan) 48%, var(--color-line-strong));
+  background: var(--default-hover);
+  box-shadow: 0 12px 28px rgb(0 0 0 / 20%), var(--glass-rim-strong);
+  transform: translateY(-2px);
+}
+
+a[data-heroui='link'].button:active,
+[data-heroui='button']:not(:disabled):active {
+  transform: translateY(0) scale(0.975);
+}
+
+[data-heroui='button'].button--primary,
+[data-heroui='button'].primary,
+a[data-heroui='link'].button.primary,
+a[data-heroui='link'].button.button--primary {
+  border-color: transparent;
+  background: var(--button-primary-bg);
+  color: var(--button-primary-fg);
+  font-weight: 700;
+  box-shadow: var(--button-primary-shadow);
+}
+
+[data-heroui='button'].button--primary::before,
+[data-heroui='button'].primary::before,
+a[data-heroui='link'].button.primary::before,
+a[data-heroui='link'].button.button--primary::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 24%,
+    rgb(255 255 255 / 42%) 50%,
+    transparent 76%
+  );
+  transform: translateX(-125%);
+  transition: transform 620ms var(--ease-out-expo);
+  pointer-events: none;
+  content: "";
+}
+
+:root[data-color-theme='light'] [data-heroui='button'].button--primary::before,
+:root[data-color-theme='light'] [data-heroui='button'].primary::before,
+:root[data-color-theme='light'] a[data-heroui='link'].button.primary::before,
+:root[data-color-theme='light'] a[data-heroui='link'].button.button--primary::before {
+  background: linear-gradient(
+    115deg,
+    transparent 24%,
+    rgb(255 255 255 / 22%) 50%,
+    transparent 76%
+  );
+}
+
+[data-heroui='button'].button--primary:hover,
+[data-heroui='button'].primary:hover,
+a[data-heroui='link'].button.primary:hover,
+a[data-heroui='link'].button.button--primary:hover {
+  border-color: transparent;
+  background: var(--button-primary-hover);
+  color: var(--button-primary-fg);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--color-cyan) 26%, transparent), var(--glass-rim-strong);
+  transform: translateY(-2px);
+}
+
+[data-heroui='button'].button--primary:hover::before,
+[data-heroui='button'].primary:hover::before,
+a[data-heroui='link'].button.primary:hover::before,
+a[data-heroui='link'].button.button--primary:hover::before {
+  transform: translateX(125%);
+}
+
+/* Chips: subtle crisp glass pills */
+[data-heroui='chip'] {
+  max-width: 100%;
+  white-space: normal;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  padding: 4px 11px;
+  background: var(--surface-soft);
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.45;
+  transition:
+    transform 220ms var(--ease-spring),
+    border-color 200ms ease,
+    background-color 200ms ease,
+    color 200ms ease,
+    box-shadow 220ms ease;
+}
+
+a[data-heroui='chip']:hover,
+a[data-heroui='chip']:focus-visible {
+  border-color: color-mix(in srgb, var(--color-cyan) 45%, var(--color-line));
+  background: color-mix(in srgb, var(--color-cyan) 10%, var(--surface-soft));
+  color: var(--color-text);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 16%);
+  transform: translateY(-1.5px);
+}
+
+button[data-heroui]:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+[data-heroui]:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+
+/* Progressive scroll-reveal choreography (only hidden when JS marks html.motion-ready) */
+html.motion-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 620ms var(--ease-out-expo) var(--reveal-delay, 0ms),
+    transform 680ms var(--ease-out-expo) var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+html.motion-ready [data-reveal][data-revealed='true'] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  [data-heroui], .modal, .modal__backdrop { animation: none !important; transition: none !important; }
+  [data-heroui],
+  [data-spotlight]::after,
+  .modal,
+  .modal__backdrop,
+  .button.primary::before,
+  .button.button--primary::before,
+  html.motion-ready [data-reveal] {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  html.motion-ready [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

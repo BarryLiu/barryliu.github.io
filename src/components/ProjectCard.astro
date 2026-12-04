@@ -4,18 +4,36 @@ import Link from './ui/Link.astro';
 import Chip from './ui/Chip.astro';
 import type { Project } from '../data/projects';
 
-const { project, featured = false } = Astro.props as { project: Project; featured?: boolean };
+type Props = {
+  project: Project;
+  featured?: boolean;
+  revealDelay?: number;
+};
+
+const { project, featured = false, revealDelay = 0 } = Astro.props as Props;
 ---
 
-<Card as="article" class:list={['project-card', { featured }]}>
+<Card
+  as="article"
+  class:list={['project-card', { featured }]}
+  data-spotlight
+  data-reveal
+  style={`--reveal-delay: ${revealDelay}ms;`}
+>
   <div class="project-top">
-    <span
-      data-i18n-zh={featured ? '主项目' : project.status}
-      data-i18n-en={featured ? 'Featured' : (project.statusEn ?? project.status)}
-    >
-      {featured ? '主项目' : project.status}
+    <span class="status-pill">
+      <i aria-hidden="true"></i>
+      <span
+        data-i18n-zh={featured ? '主项目' : project.status}
+        data-i18n-en={featured ? 'Featured' : (project.statusEn ?? project.status)}
+      >
+        {featured ? '主项目' : project.status}
+      </span>
     </span>
-    <Link href={project.github} aria-label={`${project.title} GitHub`}>GitHub</Link>
+    <Link class="repo-link" href={project.github} aria-label={`${project.title} GitHub`}>
+      <span>GitHub</span>
+      <span class="repo-arrow" aria-hidden="true">↗</span>
+    </Link>
   </div>
   <h3 data-i18n-zh={project.title} data-i18n-en={project.titleEn ?? project.title}>{project.title}</h3>
   <p data-i18n-zh={project.summary} data-i18n-en={project.summaryEn ?? project.summary}>{project.summary}</p>
@@ -25,7 +43,7 @@ const { project, featured = false } = Astro.props as { project: Project; feature
   {featured && project.proofs && (
     <div class="proof-strip">
       {project.proofs.map((proof) => (
-        <Link href={project.github}>
+        <Link class="proof-item" href={project.github}>
           <span data-i18n-zh={proof.label} data-i18n-en={proof.labelEn ?? proof.label}>{proof.label}</span>
           <strong>{proof.value}</strong>
         </Link>
@@ -34,7 +52,9 @@ const { project, featured = false } = Astro.props as { project: Project; feature
   )}
   {featured && project.signals && (
     <div class="signal-chart" aria-label={`${project.title} signal chart`}>
-      {project.signals.map((signal) => <span style={`--h: ${signal}px`}></span>)}
+      {project.signals.map((signal, index) => (
+        <span style={`--h: ${signal}px; --bar-delay: ${index * 65}ms;`}></span>
+      ))}
     </div>
   )}
   {!featured && project.metrics && (
@@ -48,57 +68,107 @@ const { project, featured = false } = Astro.props as { project: Project; feature
 <style>
   .project-card {
     display: grid;
-    min-height: 250px;
+    min-height: 248px;
     align-content: start;
-    gap: 16px;
+    gap: 15px;
     border: 1px solid var(--color-line);
     border-radius: 28px;
-    padding: 22px;
-    background: var(--color-panel);
+    padding: 24px;
+    background: var(--surface-card);
+  }
+
+  .project-card:hover {
+    border-color: var(--color-line-strong);
+    background: var(--surface-card-hover);
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-4px);
   }
 
   .project-card.featured {
-    min-height: 520px;
-    padding: 30px;
-    border-color: rgb(40 247 255 / 34%);
+    min-height: 516px;
+    padding: 32px;
+    border-color: color-mix(in srgb, var(--color-cyan) 22%, var(--color-line));
     border-radius: 32px;
     background:
-      linear-gradient(135deg, rgb(40 247 255 / 12%), transparent 40%),
-      var(--color-panel);
+      radial-gradient(circle at 0% 0%, color-mix(in srgb, var(--color-cyan) 9%, transparent), transparent 46%),
+      var(--surface-card);
     box-shadow: var(--shadow-glow);
+  }
+
+  .project-card.featured:hover {
+    border-color: var(--color-line-strong);
+    box-shadow: var(--shadow-hover);
   }
 
   .project-top {
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 14px;
   }
 
-  .project-top span,
-  .project-top a {
+  .status-pill,
+  .repo-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     border: 1px solid var(--color-line);
     border-radius: 999px;
-    padding: 4px 10px;
+    padding: 4px 11px;
     background: var(--surface-soft);
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 650;
+  }
+
+  .status-pill i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-cyan);
+    opacity: 0.85;
+  }
+
+  .featured .status-pill {
+    border-color: color-mix(in srgb, var(--color-cyan) 28%, var(--color-line));
     color: var(--color-cyan);
-    font-size: 0.75rem;
-    font-weight: 800;
+  }
+
+  .repo-link:hover {
+    border-color: var(--color-line-strong);
+    color: var(--color-text);
+    background: color-mix(in srgb, var(--color-cyan) 8%, var(--surface-soft));
+  }
+
+  .repo-arrow {
+    display: inline-block;
+    transition: transform 220ms var(--ease-spring);
+  }
+
+  .repo-link:hover .repo-arrow,
+  .project-card:hover .repo-arrow {
+    transform: translate(2px, -2px);
   }
 
   h3 {
     margin: 0;
     color: var(--color-text);
-    font-size: clamp(1.45rem, 4vw, 2.25rem);
-    line-height: 1.15;
+    font-size: clamp(1.28rem, 2.2vw, 1.52rem);
+    font-weight: 720;
+    letter-spacing: -0.02em;
+    line-height: 1.24;
   }
 
   p {
     margin: 0;
     color: var(--color-muted);
+    font-size: 0.93rem;
+    line-height: 1.66;
   }
 
   .featured h3 {
-    font-size: clamp(2rem, 5vw, 2.45rem);
+    font-size: clamp(1.85rem, 3.4vw, 2.3rem);
   }
 
   .proof-strip {
@@ -108,26 +178,36 @@ const { project, featured = false } = Astro.props as { project: Project; feature
     margin-top: 4px;
   }
 
-  .proof-strip a,
+  .proof-item,
   .card-row span {
     display: grid;
-    gap: 2px;
+    width: 100%;
+    gap: 3px;
     border: 1px solid var(--color-line);
     border-radius: var(--radius-sm);
-    padding: 10px 12px;
+    padding: 11px 13px;
     background: var(--surface-soft);
+    transition: border-color 200ms ease, background-color 200ms ease, transform 220ms var(--ease-spring);
   }
 
-  .proof-strip span,
+  .proof-item:hover {
+    border-color: var(--color-line-strong);
+    background: color-mix(in srgb, var(--color-cyan) 7%, var(--surface-soft));
+    transform: translateY(-2px);
+  }
+
+  .proof-item span,
   .card-row span {
     color: var(--color-subtle);
+    font-family: var(--font-mono);
     font-size: 0.72rem;
-    font-weight: 800;
+    font-weight: 600;
   }
 
-  .proof-strip strong {
+  .proof-item strong {
     color: var(--color-text);
-    font-size: 0.86rem;
+    font-size: 0.88rem;
+    font-weight: 650;
   }
 
   .signal-chart {
@@ -135,22 +215,41 @@ const { project, featured = false } = Astro.props as { project: Project; feature
     grid-template-columns: repeat(7, minmax(0, 1fr));
     align-items: end;
     gap: 10px;
-    min-height: 150px;
+    min-height: 146px;
     margin-top: auto;
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-sm);
-    padding: 12px;
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
     background:
-      linear-gradient(0deg, rgb(40 247 255 / 12%) 1px, transparent 1px),
+      linear-gradient(0deg, var(--color-line) 1px, transparent 1px),
       var(--surface-soft);
-    background-size: 100% 32px;
+    background-size: 100% 34px;
   }
 
   .signal-chart span {
     height: var(--h);
-    border-radius: 999px 999px 4px 4px;
-    background: linear-gradient(180deg, var(--color-cyan), var(--color-magenta));
-    box-shadow: 0 0 18px rgb(40 247 255 / 22%);
+    border: 1px solid color-mix(in srgb, var(--color-cyan) 32%, transparent);
+    border-radius: 999px 999px 6px 6px;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-cyan) 74%, #ffffff) 0%,
+      color-mix(in srgb, var(--color-cyan) 22%, transparent) 100%
+    );
+    transform-origin: bottom center;
+    transition:
+      transform 720ms var(--ease-out-expo) var(--bar-delay, 0ms),
+      filter 220ms ease,
+      border-color 220ms ease;
+  }
+
+  :global(html.motion-ready) .project-card[data-reveal]:not([data-revealed='true']) .signal-chart span {
+    transform: scaleY(0.08);
+  }
+
+  .signal-chart span:hover {
+    border-color: var(--color-cyan);
+    filter: brightness(1.18);
+    transform: scaleY(1.06);
   }
 
   .card-row {
@@ -158,5 +257,12 @@ const { project, featured = false } = Astro.props as { project: Project; feature
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
     margin-top: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .signal-chart span {
+      transition: none !important;
+      transform: none !important;
+    }
   }
 </style>

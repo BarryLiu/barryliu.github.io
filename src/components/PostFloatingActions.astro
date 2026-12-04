@@ -147,13 +147,21 @@ const { postSlug, commentsEnabled = false, githubOAuthEnabled = false } = Astro.
     const initializeRoot = async (root) => {
       const slug = root.getAttribute('data-post-slug');
       if (!slug || root.dataset.initialized === 'true') return;
-      if (root.dataset.githubOAuthEnabled !== 'true') return;
       root.dataset.initialized = 'true';
-      root.querySelector('[data-favorites-link]')?.setAttribute('href', `/favorites/`);
 
-      root.querySelector('[data-scroll-top]')?.addEventListener('click', () => {
+      const scrollTopBtn = root.querySelector('[data-scroll-top]');
+      scrollTopBtn?.addEventListener('click', () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
+
+      const syncScrollVisibility = () => {
+        if (scrollTopBtn) scrollTopBtn.dataset.visible = String(window.scrollY > 240);
+      };
+      syncScrollVisibility();
+      window.addEventListener('scroll', syncScrollVisibility, { passive: true });
+
+      if (root.dataset.githubOAuthEnabled !== 'true') return;
+      root.querySelector('[data-favorites-link]')?.setAttribute('href', `/favorites/`);
 
       root.querySelector('[data-favorite-toggle]')?.addEventListener('click', async () => {
         const auth = await getAuthState();
@@ -211,27 +219,42 @@ const { postSlug, commentsEnabled = false, githubOAuthEnabled = false } = Astro.
 <style>
   .post-actions {
     position: fixed;
-    right: max(20px, env(safe-area-inset-right));
+    right: max(12px, env(safe-area-inset-right));
     bottom: max(24px, env(safe-area-inset-bottom));
     z-index: 60;
     display: flex;
+    flex-direction: column;
     gap: 10px;
     align-items: flex-end;
   }
 
   .action-button {
     display: grid;
-    width: 46px;
-    height: 46px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
     cursor: pointer;
     place-items: center;
-    border: 1px solid rgb(40 247 255 / 34%);
-    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-line-strong);
+    border-radius: 14px;
     background: var(--surface-strong);
-    color: var(--color-text);
-    box-shadow: 0 12px 32px rgb(0 0 0 / 34%), 0 0 22px rgb(40 247 255 / 12%);
+    color: var(--color-muted);
+    box-shadow: var(--shadow-glow);
     backdrop-filter: blur(14px);
-    transition: border-color 160ms ease, color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    -webkit-backdrop-filter: blur(14px);
+    transition:
+      opacity 220ms ease,
+      border-color 180ms ease,
+      color 180ms ease,
+      transform 240ms var(--ease-spring),
+      box-shadow 220ms ease;
+  }
+
+  .action-button[data-scroll-top][data-visible='false'] {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px) scale(0.92);
   }
 
   .action-button:hover,
@@ -240,12 +263,12 @@ const { postSlug, commentsEnabled = false, githubOAuthEnabled = false } = Astro.
     color: var(--color-cyan);
     outline: 0;
     transform: translateY(-2px);
-    box-shadow: 0 16px 36px rgb(0 0 0 / 38%), 0 0 26px rgb(40 247 255 / 22%);
+    box-shadow: var(--shadow-hover);
   }
 
   .favorite-button[data-active] {
-    border-color: rgb(255 71 223 / 72%);
-    color: var(--color-magenta);
+    border-color: color-mix(in srgb, var(--color-cyan) 60%, var(--color-line));
+    color: var(--color-cyan);
     background: var(--surface-strong);
   }
 
@@ -257,8 +280,8 @@ const { postSlug, commentsEnabled = false, githubOAuthEnabled = false } = Astro.
 
   .action-status {
     position: absolute;
-    right: 0;
-    bottom: 58px;
+    right: 54px;
+    bottom: 4px;
     width: max-content;
     max-width: min(280px, calc(100vw - 40px));
     border: 1px solid rgb(185 255 74 / 30%);

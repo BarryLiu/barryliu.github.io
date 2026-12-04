@@ -24,6 +24,9 @@ type Indexed = Item & {
   tagText: string;
   haystack: string;
 };
+
+const quickTopics = ["RAG", "Agent", "Docker", "Python", "Cloudflare", "Linux"];
+
 const copy = {
   zh: {
     loading: "加载搜索索引中",
@@ -36,8 +39,9 @@ const copy = {
     title: "搜索文章、标签、项目线索",
     eyebrow: "全站检索控制台",
     placeholder: "输入关键词，例如 RAG、Docker、签名工具",
-    hint: "Enter 打开第一条 / Esc 关闭",
+    hint: "↑↓ 切换 / Enter 打开 / Esc 关闭",
     close: "关闭搜索",
+    quickLabel: "常用主题",
   },
   en: {
     loading: "Loading search index",
@@ -51,10 +55,12 @@ const copy = {
     title: "Search posts, tags, and project signals",
     eyebrow: "Global Search Console",
     placeholder: "Type keywords such as RAG, Docker, signing tool",
-    hint: "Enter opens first result / Esc closes",
+    hint: "↑↓ Navigate / Enter Open / Esc Close",
     close: "Close search",
+    quickLabel: "Popular topics",
   },
 };
+
 const normalizeSearchQuery = (v = "") =>
   String(v ?? "")
     .normalize("NFKC")
@@ -62,6 +68,32 @@ const normalizeSearchQuery = (v = "") =>
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
+
+const escapeRegExp = (value: string) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+function HighlightText({ text, tokens }: { text: string; tokens: string[] }) {
+  if (!tokens.length || !text) return <>{text}</>;
+  const pattern = new RegExp(
+    `(${tokens.map(escapeRegExp).filter(Boolean).join("|")})`,
+    "gi",
+  );
+  const parts = text.split(pattern);
+  return (
+    <>
+      {parts.map((part, idx) =>
+        idx % 2 === 1 ? (
+          <mark className="search-mark" key={idx}>
+            {part}
+          </mark>
+        ) : (
+          <span key={idx}>{part}</span>
+        ),
+      )}
+    </>
+  );
+}
+
 export default function GlobalSearch() {
   const state = useOverlayState();
   const [shortcutLabel, setShortcutLabel] = useState("Ctrl+K");
@@ -70,11 +102,21 @@ export default function GlobalSearch() {
     [query, setQuery] = useState(""),
     [index, setIndex] = useState<Indexed[]>([]),
     [lang, setLang] = useState<"zh" | "en">("zh"),
-    [count, setCount] = useState(copy.zh.loading);
+    [count, setCount] = useState(copy.zh.loading),
+    [activeIndex, setActiveIndex] = useState(0);
+
   const input = useRef<HTMLInputElement>(null),
     opener = useRef<HTMLElement | null>(null),
-    first = useRef("");
+    activeUrl = useRef(""),
+    resultsRef = useRef<HTMLDivElement>(null);
+
   const t = copy[lang];
+
+  const queryTokens = useMemo(() => {
+    const q = normalizeSearchQuery(query);
+    return q ? q.split(/\s+/).filter(Boolean) : [];
+  }, [query]);
+
   const results = useMemo(() => {
     const q = normalizeSearchQuery(query);
     if (!q) return [];
@@ -104,6 +146,19 @@ export default function GlobalSearch() {
       .slice(0, 9)
       .map((x) => x.item);
   }, [index, query]);
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [query, open]);
+
+  useEffect(() => {
+    activeUrl.current = results[activeIndex]?.url ?? results[0]?.url ?? "";
+    const activeEl = resultsRef.current?.querySelector<HTMLElement>(
+      `[data-result-index="${activeIndex}"]`,
+    );
+    activeEl?.scrollIntoView({ block: "nearest" });
+  }, [results, activeIndex]);
+
   useEffect(() => {
     const langChange = () => {
       const next = document.documentElement.dataset.lang === "en" ? "en" : "zh";
@@ -117,6 +172,7 @@ export default function GlobalSearch() {
       /Mac|iPhone|iPad|iPod/.test(navigator.userAgent) ? "⌘K" : "Ctrl+K",
     );
     window.addEventListener("flying-fish:lang", langChange);
+
     const click = (e: MouseEvent) => {
       const target = e.target as Element | null;
       const trigger = target?.closest(
@@ -129,6 +185,7 @@ export default function GlobalSearch() {
       }
       if (target?.closest("[data-search-close]")) setOpen(false);
     };
+
     const key = (e: KeyboardEvent) => {
       const k = e.key.toLowerCase(),
         mac = /Mac|iPhone|iPad|iPod/.test(navigator.userAgent);
@@ -136,14 +193,24 @@ export default function GlobalSearch() {
         e.preventDefault();
         opener.current = document.activeElement as HTMLElement;
         setOpen(true);
-      } else if (k === "escape" && open) setOpen(false);
-      else if (
+      } else if (k === "escape" && open) {
+        setOpen(false);
+      } else if (open && results.length && k === "arrowdown") {
+        e.preventDefault();
+        setActiveIndex((prev) => (prev + 1) % results.length);
+      } else if (open && results.length && k === "arrowup") {
+        e.preventDefault();
+        setActiveIndex((prev) => (prev - 1 + results.length) % results.length);
+      } else if (
         k === "enter" &&
         document.activeElement?.matches("[data-search-input]") &&
-        first.current
-      )
-        window.location.href = first.current;
+        activeUrl.current
+      ) {
+        e.preventDefault();
+        window.location.href = activeUrl.current;
+      }
     };
+
     document.addEventListener("click", click);
     document.addEventListener("keydown", key);
     return () => {
@@ -151,46 +218,52 @@ export default function GlobalSearch() {
       document.removeEventListener("click", click);
       document.removeEventListener("keydown", key);
     };
-  }, [open, index]);
+  }, [open, index, results.length]);
+
   useEffect(() => {
     if (!open) {
       opener.current?.focus();
       return;
     }
-    setCount(copy[lang].loading);
-    fetch("/search.json")
-      .then((r) => {
-        if (!r.ok) throw Error("index");
-        return r.json();
-      })
-      .then((data) => {
-        const items = data as Item[];
-        const mapped = items.map((i) => ({
-          ...i,
-          titleText: normalizeSearchQuery(i.title),
-          descriptionText: normalizeSearchQuery(i.description),
-          categoryText: normalizeSearchQuery(i.category),
-          tagText: normalizeSearchQuery((i.tags ?? []).join(" ")),
-          haystack: [
-            i.title,
-            i.description,
-            i.category,
-            ...(i.categories ?? []),
-            ...(i.tags ?? []),
-            i.text,
-          ]
-            .map(normalizeSearchQuery)
-            .join(" "),
-        }));
-        setIndex(mapped);
-        setCount(copy[lang].ready(mapped.length));
-      })
-      .catch(() => setCount(copy[lang].error));
+    if (!index.length) {
+      setCount(copy[lang].loading);
+      fetch("/search.json")
+        .then((r) => {
+          if (!r.ok) throw Error("index");
+          return r.json();
+        })
+        .then((data) => {
+          const items = data as Item[];
+          const mapped = items.map((i) => ({
+            ...i,
+            titleText: normalizeSearchQuery(i.title),
+            descriptionText: normalizeSearchQuery(i.description),
+            categoryText: normalizeSearchQuery(i.category),
+            tagText: normalizeSearchQuery((i.tags ?? []).join(" ")),
+            haystack: [
+              i.title,
+              i.description,
+              i.category,
+              ...(i.categories ?? []),
+              ...(i.tags ?? []),
+              i.text,
+            ]
+              .map(normalizeSearchQuery)
+              .join(" "),
+          }));
+          setIndex(mapped);
+          setCount(copy[lang].ready(mapped.length));
+        })
+        .catch(() => setCount(copy[lang].error));
+    }
     requestAnimationFrame(() => input.current?.focus());
   }, [open]);
-  useEffect(() => {
-    first.current = results[0]?.url ?? "";
-  }, [results]);
+
+  const applyTopic = (topic: string) => {
+    setQuery(topic);
+    requestAnimationFrame(() => input.current?.focus());
+  };
+
   return (
     <>
       <a
@@ -208,30 +281,43 @@ export default function GlobalSearch() {
         className="search-backdrop"
         data-search-dialog
       >
-          <Modal.Container className="search-dialog">
-            <Modal.Dialog
-              aria-labelledby="global-search-title"
-              className="search-panel"
-            >
-              <header className="search-console-head">
-                <div>
-                  <p>{t.eyebrow}</p>
-                  <h2 id="global-search-title">{t.title}</h2>
-                </div>
-                <Button
-                  data-search-close
-                  aria-label={t.close}
-                  onPress={() => setOpen(false)}
-                  className="close-button"
-                >
-                  ×
-                </Button>
-              </header>
-              <SearchField
-                aria-label={t.title}
-                className="search-box"
-                onChange={setQuery}
+        <Modal.Container
+          placement="top"
+          className="search-dialog"
+        >
+          <Modal.Dialog
+            aria-labelledby="global-search-title"
+            className="search-panel"
+          >
+            <header className="search-console-head">
+              <div>
+                <p>{t.eyebrow}</p>
+                <h2 id="global-search-title">{t.title}</h2>
+              </div>
+              <Button
+                variant="ghost"
+                data-search-close
+                aria-label={t.close}
+                onPress={() => setOpen(false)}
+                className="close-button"
               >
+                ×
+              </Button>
+            </header>
+            <SearchField
+              aria-label={t.title}
+              className="search-box"
+              value={query}
+              onChange={setQuery}
+            >
+              <div className="search-box-row">
+                <svg
+                  className="search-icon"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path d="M10.5 3.75a6.75 6.75 0 1 0 4.24 12l4.75 4.75a.75.75 0 1 0 1.06-1.06l-4.75-4.75a6.75 6.75 0 0 0-5.3-10.94Zm-5.25 6.75a5.25 5.25 0 1 1 10.5 0a5.25 5.25 0 0 1-10.5 0Z" />
+                </svg>
                 <SearchField.Input
                   ref={input}
                   data-search-input
@@ -239,36 +325,70 @@ export default function GlobalSearch() {
                   spellCheck={false}
                   placeholder={t.placeholder}
                 />
-              </SearchField>
-              <div className="search-meta">
-                <span data-search-count>{count}</span>
-                <span>{t.hint}</span>
               </div>
-              <div className="search-results" data-search-results>
-                {results.length ? (
-                  results.map((i) => (
-                    <a className="search-result" href={i.url} key={i.url}>
-                      <span className="search-result-date">{i.date}</span>
-                      <strong>{i.title}</strong>
-                      <small>{i.description || i.text.slice(0, 120)}</small>
-                      <em>
-                        {t.category}: {i.category} · {t.tag}:{" "}
-                        {(i.tags ?? []).slice(0, 3).join(" / ") || "-"}
-                      </em>
-                    </a>
-                  ))
-                ) : (
-                  <div className="search-empty">
+            </SearchField>
+            <div className="search-meta">
+              <span data-search-count>{count}</span>
+              <span>{t.hint}</span>
+            </div>
+            <div
+              className="search-results"
+              data-search-results
+              ref={resultsRef}
+            >
+              {results.length ? (
+                results.map((i, idx) => (
+                  <a
+                    className={`search-result${idx === activeIndex ? " is-active" : ""}`}
+                    href={i.url}
+                    key={i.url}
+                    data-result-index={idx}
+                    onMouseEnter={() => setActiveIndex(idx)}
+                  >
+                    <span className="search-result-date">{i.date}</span>
+                    <strong>
+                      <HighlightText text={i.title} tokens={queryTokens} />
+                    </strong>
+                    <small>
+                      <HighlightText
+                        text={i.description || i.text.slice(0, 120)}
+                        tokens={queryTokens}
+                      />
+                    </small>
+                    <em>
+                      {t.category}: {i.category} · {t.tag}:{" "}
+                      {(i.tags ?? []).slice(0, 3).join(" / ") || "-"}
+                    </em>
+                  </a>
+                ))
+              ) : (
+                <div className="search-empty">
+                  <p>
                     {query.trim()
                       ? index.length
                         ? t.none
                         : t.loading
                       : t.empty}
-                  </div>
-                )}
-              </div>
-            </Modal.Dialog>
-          </Modal.Container>
+                  </p>
+                  {!query.trim() && (
+                    <div className="search-quick-topics" aria-label={t.quickLabel}>
+                      {quickTopics.map((topic) => (
+                        <button
+                          key={topic}
+                          type="button"
+                          className="search-topic-pill"
+                          onClick={() => applyTopic(topic)}
+                        >
+                          {topic}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </Modal.Dialog>
+        </Modal.Container>
       </Modal.Backdrop>
     </>
   );

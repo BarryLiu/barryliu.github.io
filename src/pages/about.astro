@@ -6,10 +6,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
 const capabilities = [
   { name: 'Java 后端', value: 100, label: '10 年', color: 'cyan' },
-  { name: '前端开发', value: 82, label: '7 年', color: 'magenta' },
+  { name: '前端开发', value: 82, label: '7 年', color: 'slate' },
   { name: 'AI 工程', value: 88, label: '重点', color: 'lime' },
   { name: '系统设计', value: 92, label: '核心', color: 'cyan' },
-  { name: '自动化运维', value: 86, label: '熟练', color: 'magenta' },
+  { name: '自动化运维', value: 86, label: '熟练', color: 'slate' },
   { name: '问题排查', value: 94, label: '熟练', color: 'lime' },
 ];
 
@@ -24,7 +24,7 @@ const stacks = [
 
 const achievements = [
   { number: '10+', title: 'Java 后端', text: '长期从事服务端开发、系统设计、接口与数据库工程。', tone: 'cyan' },
-  { number: '7+', title: '前端与全栈', text: '从第 3 年开始持续参与前端开发与完整产品交付。', tone: 'magenta' },
+  { number: '7+', title: '前端与全栈', text: '从第 3 年开始持续参与前端开发与完整产品交付。', tone: 'slate' },
   { number: 'AI', title: '智能应用', text: '重点实践 Agent、RAG、大模型应用与 AI 工程工具链。', tone: 'lime' },
   { number: 'OPS', title: '工程交付', text: '覆盖 Linux、容器、构建发布、自动化运维与问题排查。', tone: 'amber' },
 ];
@@ -32,7 +32,7 @@ const achievements = [
 
 <BaseLayout title="关于" description="关于想飞的鱼和这个技术博客">
   <section class="section container about-page">
-    <Card as="section" class="about-hero">
+    <Card as="section" class="about-hero" data-spotlight data-reveal>
       <div class="about-intro">
         <p class="about-eyebrow">关于博主 / About</p>
         <h1>用工程方法学习 AI，<br />把经验沉淀成可复用的项目。</h1>
@@ -43,24 +43,24 @@ const achievements = [
         <p class="about-lead">我是想飞的鱼，拥有 10 年 Java 后端开发经验，并从第 3 年开始持续参与前端开发，积累了 7 年前端与全栈实践。现在重点投入 AI 工程、自动化运维和工具链建设，把长期经验沉淀成可检索、可复盘、可落地的知识资产。</p>
       </div>
 
-      <Card as="aside" class="profile-card">
+      <Card as="aside" class="profile-card" data-spotlight>
         <h2>联系与入口</h2>
-        <Link href={site.github}>
+        <Link class="profile-entry" href={site.github}>
           <small>GitHub</small>
           <strong>github.com/BarryLiu</strong>
         </Link>
-        <Link href={`mailto:${site.email}`}>
+        <Link class="profile-entry" href={`mailto:${site.email}`}>
           <small>Email</small>
           <strong>{site.email}</strong>
         </Link>
-        <div>
+        <div class="profile-entry">
           <small>站点运行环境</small>
           <strong>Astro + Cloudflare Pages</strong>
         </div>
       </Card>
     </Card>
 
-    <header class="capability-heading">
+    <header class="capability-heading" data-reveal>
       <div>
         <p>技能属性</p>
         <h2>能力模型与技术栈</h2>
@@ -69,7 +69,7 @@ const achievements = [
     </header>
 
     <section class="capability-model">
-      <Card class="capability-card">
+      <Card class="capability-card" data-spotlight data-reveal>
         <div class="capability-radar" aria-label="六项能力雷达图">
           <svg viewBox="0 0 300 280" role="img">
             <g transform="translate(30 20)">
@@ -96,21 +96,21 @@ const achievements = [
 
         <div class="capability-list">
           <header><strong>能力属性</strong><span>持续成长</span></header>
-          {capabilities.map((capability) => (
+          {capabilities.map((capability, index) => (
             <div class:list={['capability-row', `tone-${capability.color}`]}>
               <span>{capability.name}</span>
-              <div><i style={`--value: ${capability.value}%`}></i></div>
+              <div><i style={`--value: ${capability.value}%; --bar-delay: ${index * 70}ms;`}></i></div>
               <strong>{capability.label}</strong>
             </div>
           ))}
         </div>
       </Card>
 
-      <Card class="tech-stack-matrix">
+      <Card class="tech-stack-matrix" data-spotlight data-reveal style="--reveal-delay: 80ms;">
         <header><strong>技术栈矩阵</strong><span>6 个方向</span></header>
         <div class="stack-grid">
           {stacks.map((stack) => (
-            <Card as="article">
+            <Card as="article" class="stack-item">
               <div><h3>{stack.title}</h3><small>{stack.meta}</small></div>
               <p>{stack.tags.map((tag) => <span>{tag}</span>)}</p>
             </Card>
@@ -120,8 +120,8 @@ const achievements = [
     </section>
 
     <section class="about-achievements">
-      {achievements.map((item) => (
-        <Card as="article" class={`tone-${item.tone}`}>
+      {achievements.map((item, index) => (
+        <Card as="article" class={`achievement-card tone-${item.tone}`} data-spotlight data-reveal style={`--reveal-delay: ${index * 60}ms;`}>
           <strong>{item.number}</strong>
           <h2>{item.title}</h2>
           <p>{item.text}</p>
@@ -130,17 +130,17 @@ const achievements = [
     </section>
 
     <section class="about-contact-grid">
-      <Card as="article" class="github-contact">
+      <Card as="article" class="github-contact" data-spotlight data-reveal>
         <p>PROJECTS / CODE / NOTES</p>
         <h2>GitHub 主页</h2>
         <span>查看项目、代码片段、学习仓库和后续开放的个人工具。</span>
-        <Link href={site.github}>github.com/BarryLiu</Link>
+        <Link href={site.github}>github.com/BarryLiu ↗</Link>
       </Card>
-      <Card as="article" class="mail-contact">
+      <Card as="article" class="mail-contact" data-spotlight data-reveal style="--reveal-delay: 80ms;">
         <p>DISCUSSION / COOPERATION</p>
         <h2>邮箱联系</h2>
         <span>交流 AI 工程、博客内容、项目合作或问题排查。</span>
-        <Link href={`mailto:${site.email}`}>{site.email}</Link>
+        <Link href={`mailto:${site.email}`}>{site.email} ↗</Link>
       </Card>
     </section>
   </section>
@@ -161,46 +161,50 @@ const achievements = [
   }
 
   .about-hero {
-    grid-template-columns: minmax(0, 1fr) 390px;
-    gap: 26px;
-    min-height: 460px;
+    grid-template-columns: minmax(0, 1fr) 370px;
+    gap: 28px;
+    min-height: 430px;
     overflow: hidden;
-    border: 1px solid rgb(40 247 255 / 20%);
-    border-radius: 34px;
-    padding: 36px;
-    background:
-      radial-gradient(circle at 4% 8%, rgb(40 247 255 / 16%), transparent 30rem),
-      radial-gradient(circle at 84% 12%, rgb(255 71 223 / 17%), transparent 26rem),
-      linear-gradient(135deg, #071321, #0d1830 55%, #210c2b);
-    box-shadow: 0 28px 76px rgb(0 0 0 / 26%), var(--shadow-glow);
+    border: 1px solid var(--color-line);
+    border-radius: 32px;
+    padding: 40px;
+    background: var(--hero-background);
+    box-shadow: var(--shadow-glow);
   }
 
   .about-intro {
     display: grid;
     align-content: center;
-    gap: 22px;
+    gap: 20px;
   }
 
   .about-eyebrow,
   .capability-heading p,
   .about-contact-grid article > p {
     margin: 0;
-    color: #28f7ff;
-    font-size: 0.76rem;
-    font-weight: 900;
-    letter-spacing: 0.12em;
+    color: var(--color-cyan);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 650;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
   }
 
   .about-intro h1 {
-    max-width: 780px;
+    max-width: 760px;
     margin: 0;
-    color: #f0fdff;
-    background: linear-gradient(90deg, #fff 0%, #28f7ff 58%, #ff47df 100%);
+    color: var(--hero-heading-start);
+    background: linear-gradient(
+      180deg,
+      var(--hero-heading-start) 0%,
+      color-mix(in srgb, var(--hero-heading-start) 78%, var(--color-cyan)) 100%
+    );
     -webkit-background-clip: text;
     background-clip: text;
-    font-size: clamp(2.45rem, 4.5vw, 3.65rem);
-    line-height: 1.06;
+    font-size: clamp(2.25rem, 4vw, 3.3rem);
+    font-weight: 760;
+    letter-spacing: -0.03em;
+    line-height: 1.14;
     -webkit-text-fill-color: transparent;
   }
 
@@ -209,58 +213,58 @@ const achievements = [
   }
 
   .about-lead {
-    max-width: 800px;
+    max-width: 760px;
     margin: 0;
-    color: #b8c7d2;
-    font-size: 1rem;
-  }
-
-  .profile-card,
-  .capability-card,
-  .tech-stack-matrix {
-    border: 1px solid rgb(255 255 255 / 13%);
-    background: rgb(2 6 23 / 62%);
+    color: var(--color-muted);
+    font-size: 0.99rem;
+    line-height: 1.78;
   }
 
   .profile-card {
     display: grid;
     align-content: start;
-    gap: 16px;
-    border-radius: 30px;
+    gap: 12px;
+    border: 1px solid var(--color-line);
+    border-radius: 24px;
     padding: 24px;
+    background: var(--surface-soft);
   }
 
   .profile-card h2 {
-    margin: 0 0 4px;
-    color: #f0fdff;
-    font-size: 1.6rem;
+    margin: 0 0 6px;
+    color: var(--color-text);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
   }
 
-  .profile-card a,
-  .profile-card > div {
+  .profile-entry {
     display: grid;
-    gap: 5px;
-    border: 1px solid rgb(40 247 255 / 16%);
-    border-radius: 20px;
-    padding: 14px;
-    background: rgb(14 24 49 / 62%);
+    width: 100%;
+    gap: 4px;
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+    padding: 14px 16px;
+    background: var(--surface-card);
+    transition: border-color 200ms ease, background-color 200ms ease, transform 240ms var(--ease-spring);
   }
 
-  .profile-card a:nth-of-type(2) {
-    border-color: rgb(255 71 223 / 20%);
-  }
-
-  .profile-card > div {
-    border-color: rgb(185 255 74 / 20%);
+  a.profile-entry:hover {
+    border-color: var(--color-line-strong);
+    background: var(--surface-card-hover);
+    transform: translateY(-2px);
   }
 
   .profile-card small {
-    color: #8ea7b8;
+    color: var(--color-subtle);
     font-family: var(--font-mono);
+    font-size: 0.72rem;
   }
 
   .profile-card strong {
-    color: #dffbff;
+    color: var(--color-text);
+    font-size: 0.94rem;
+    font-weight: 650;
     overflow-wrap: anywhere;
   }
 
@@ -269,17 +273,15 @@ const achievements = [
     align-items: end;
     justify-content: space-between;
     gap: 32px;
-    padding-top: 18px;
-  }
-
-  .capability-heading p {
-    color: var(--color-lime);
+    padding-top: 14px;
   }
 
   .capability-heading h2 {
-    margin: 6px 0 0;
+    margin: 8px 0 0;
     color: var(--color-text);
-    font-size: clamp(2rem, 4vw, 2.65rem);
+    font-size: clamp(1.85rem, 3.8vw, 2.45rem);
+    font-weight: 740;
+    letter-spacing: -0.025em;
   }
 
   .capability-heading > span {
@@ -290,19 +292,18 @@ const achievements = [
 
   .capability-model {
     grid-template-columns: 560px minmax(0, 1fr);
-    gap: 18px;
+    gap: 20px;
   }
 
   .capability-card,
   .tech-stack-matrix {
-    border-radius: 32px;
-    padding: 24px;
-    box-shadow: 0 22px 58px rgb(0 0 0 / 18%);
+    border-radius: 28px;
+    padding: 26px;
   }
 
   .capability-card {
     display: grid;
-    grid-template-columns: 270px minmax(0, 1fr);
+    grid-template-columns: 268px minmax(0, 1fr);
     gap: 22px;
     align-items: center;
   }
@@ -310,8 +311,8 @@ const achievements = [
   .capability-radar {
     position: relative;
     display: grid;
-    width: 270px;
-    height: 270px;
+    width: 268px;
+    height: 268px;
     place-items: center;
   }
 
@@ -324,25 +325,33 @@ const achievements = [
   .radar-grid,
   .capability-radar line {
     fill: none;
-    stroke: rgb(40 247 255 / 30%);
+    stroke: var(--color-line);
     stroke-width: 1;
   }
 
   .radar-grid.inner {
-    stroke: rgb(255 71 223 / 38%);
+    stroke: color-mix(in srgb, var(--color-cyan) 28%, var(--color-line));
   }
 
   .radar-value {
-    fill: rgb(40 247 255 / 20%);
-    stroke: rgb(255 255 255 / 55%);
-    stroke-width: 2;
+    fill: color-mix(in srgb, var(--color-cyan) 18%, transparent);
+    stroke: var(--color-cyan);
+    stroke-width: 1.75;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 820ms var(--ease-out-expo) 120ms, opacity 620ms ease 120ms;
+  }
+
+  :global(html.motion-ready) .capability-card[data-reveal]:not([data-revealed='true']) .radar-value {
+    opacity: 0;
+    transform: scale(0.45);
   }
 
   .radar-label {
-    fill: #b8c7d2;
+    fill: var(--color-muted);
     font-family: var(--font-sans);
     font-size: 10px;
-    font-weight: 800;
+    font-weight: 650;
   }
 
   .capability-radar > div {
@@ -350,20 +359,22 @@ const achievements = [
     display: grid;
     min-width: 92px;
     place-items: center;
-    border: 1px solid rgb(255 255 255 / 16%);
-    border-radius: 18px;
-    padding: 9px;
-    background: rgb(2 6 23 / 88%);
+    border: 1px solid var(--color-line-strong);
+    border-radius: 16px;
+    padding: 8px 10px;
+    background: var(--surface-strong);
+    box-shadow: var(--shadow-glow);
   }
 
   .capability-radar strong {
-    color: #f0fdff;
-    font-size: 1rem;
+    color: var(--color-text);
+    font-family: var(--font-mono);
+    font-size: 0.96rem;
   }
 
   .capability-radar span {
-    color: #8ea7b8;
-    font-size: 0.55rem;
+    color: var(--color-muted);
+    font-size: 0.56rem;
   }
 
   .capability-list {
@@ -374,32 +385,34 @@ const achievements = [
   .capability-list header,
   .tech-stack-matrix > header {
     display: flex;
+    align-items: center;
     justify-content: space-between;
     gap: 16px;
-    color: #f0fdff;
+    color: var(--color-text);
   }
 
   .capability-list header span,
   .tech-stack-matrix > header span {
-    color: #b9ff4a;
-    font-size: 0.75rem;
-    font-weight: 900;
+    color: var(--color-cyan);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 650;
   }
 
   .capability-row {
     display: grid;
-    grid-template-columns: 78px minmax(80px, 1fr) 42px;
+    grid-template-columns: 78px minmax(80px, 1fr) 44px;
     gap: 10px;
     align-items: center;
-    color: #dffbff;
-    font-size: 0.76rem;
+    color: var(--color-text);
+    font-size: 0.78rem;
   }
 
   .capability-row > div {
-    height: 7px;
+    height: 6px;
     overflow: hidden;
     border-radius: 999px;
-    background: rgb(255 255 255 / 9%);
+    background: var(--surface-soft);
   }
 
   .capability-row i {
@@ -407,65 +420,89 @@ const achievements = [
     width: var(--value);
     height: 100%;
     border-radius: inherit;
+    background: var(--tone);
+    transform-origin: left center;
+    transition: transform 760ms var(--ease-out-expo) var(--bar-delay, 0ms);
   }
 
-  .tone-cyan { --tone: #28f7ff; }
-  .tone-magenta { --tone: #ff47df; }
-  .tone-lime { --tone: #b9ff4a; }
-  .tone-amber { --tone: #ffbc6b; }
-  .capability-row i { background: var(--tone); box-shadow: 0 0 12px var(--tone); }
-  .capability-row > strong { color: var(--tone, #28f7ff); }
+  :global(html.motion-ready) .capability-card[data-reveal]:not([data-revealed='true']) .capability-row i {
+    transform: scaleX(0);
+  }
+
+  .tone-cyan { --tone: var(--color-cyan); }
+  .tone-slate { --tone: #8ba8c4; }
+  .tone-lime { --tone: var(--color-lime); }
+  .tone-amber { --tone: var(--color-gold); }
+
+  .capability-row > strong {
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    text-align: right;
+  }
 
   .tech-stack-matrix {
     display: grid;
+    align-content: start;
     gap: 18px;
   }
 
   .stack-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 12px;
   }
 
-  .stack-grid article {
+  .stack-item {
     display: grid;
     gap: 12px;
-    border: 1px solid rgb(255 255 255 / 10%);
     border-radius: 18px;
-    padding: 14px;
-    background: rgb(14 24 49 / 44%);
+    padding: 15px 16px;
+    background: var(--surface-soft);
+    box-shadow: none;
   }
 
-  .stack-grid article > div {
+  .stack-item:hover {
+    border-color: var(--color-line-strong);
+    background: color-mix(in srgb, var(--color-cyan) 6%, var(--surface-soft));
+    transform: translateY(-2px);
+  }
+
+  .stack-item > div {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 10px;
   }
 
-  .stack-grid h3 {
+  .stack-item h3 {
     margin: 0;
-    color: #28f7ff;
-    font-size: 0.9rem;
+    color: var(--color-text);
+    font-size: 0.92rem;
+    font-weight: 680;
   }
 
-  .stack-grid small {
-    color: #8ea7b8;
+  .stack-item small {
+    color: var(--color-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
   }
 
-  .stack-grid p {
+  .stack-item p {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
     margin: 0;
   }
 
-  .stack-grid p span {
-    border: 1px solid rgb(185 255 74 / 20%);
+  .stack-item p span {
+    border: 1px solid var(--color-line);
     border-radius: 999px;
-    padding: 3px 7px;
-    color: #dffbff;
-    font-size: 0.68rem;
+    padding: 3px 9px;
+    background: var(--surface-card);
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
   }
 
   .about-achievements {
@@ -473,20 +510,43 @@ const achievements = [
     gap: 16px;
   }
 
-  .about-achievements article {
+  .achievement-card {
     display: grid;
-    min-height: 190px;
+    min-height: 184px;
     align-content: start;
     gap: 10px;
-    border: 1px solid color-mix(in srgb, var(--tone) 30%, transparent);
-    border-radius: 26px;
-    padding: 20px;
-    background: var(--surface-card);
+    border-radius: 24px;
+    padding: 22px;
   }
 
-  .about-achievements strong { color: var(--tone); font-size: 1.75rem; }
-  .about-achievements h2 { margin: 0; color: var(--color-text); font-size: 1.1rem; }
-  .about-achievements p { margin: 0; color: var(--color-muted); }
+  .achievement-card:hover {
+    border-color: var(--color-line-strong);
+    background: var(--surface-card-hover);
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-3px);
+  }
+
+  .achievement-card strong {
+    color: var(--tone);
+    font-family: var(--font-mono);
+    font-size: 1.65rem;
+    font-weight: 760;
+    letter-spacing: -0.02em;
+  }
+
+  .achievement-card h2 {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 1.06rem;
+    font-weight: 680;
+  }
+
+  .achievement-card p {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 0.9rem;
+    line-height: 1.65;
+  }
 
   .about-contact-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -495,170 +555,62 @@ const achievements = [
 
   .about-contact-grid article {
     display: grid;
-    min-height: 240px;
+    min-height: 226px;
     align-content: start;
-    gap: 14px;
-    border: 1px solid rgb(40 247 255 / 28%);
-    border-radius: 32px;
-    padding: 26px;
-    background:
-      linear-gradient(135deg, rgb(40 247 255 / 14%), transparent 52%),
-      var(--surface-card);
+    gap: 12px;
+    border-radius: 28px;
+    padding: 28px;
   }
 
-  .about-contact-grid .mail-contact {
-    border-color: rgb(255 71 223 / 28%);
-    background:
-      linear-gradient(135deg, rgb(255 71 223 / 14%), transparent 52%),
-      var(--surface-card);
+  .about-contact-grid article:hover {
+    border-color: var(--color-line-strong);
+    background: var(--surface-card-hover);
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-3px);
   }
 
-  .about-contact-grid .mail-contact > p { color: var(--color-magenta); }
-  .about-contact-grid h2 { margin: 0; color: var(--color-text); font-size: 1.8rem; }
-  .about-contact-grid span { color: var(--color-muted); }
-  .about-contact-grid a { width: fit-content; margin-top: auto; color: var(--color-cyan); font-weight: 900; }
-  .about-contact-grid .mail-contact a { color: var(--color-magenta); }
-
-  :global(html[data-color-theme='light']) .profile-card,
-  :global(html[data-color-theme='light']) .capability-card,
-  :global(html[data-color-theme='light']) .tech-stack-matrix {
-    border-color: var(--color-line);
-    background: rgb(255 255 255 / 82%);
-    box-shadow: 0 18px 48px rgb(36 88 108 / 12%);
-  }
-
-  :global(html[data-color-theme='light']) .about-hero {
-    border-color: rgb(13 139 166 / 20%);
-    background:
-      radial-gradient(circle at 4% 8%, rgb(40 247 255 / 24%), transparent 30rem),
-      radial-gradient(circle at 84% 12%, rgb(255 71 223 / 13%), transparent 26rem),
-      linear-gradient(135deg, rgb(247 253 255 / 97%), rgb(239 249 252 / 97%) 55%, rgb(250 244 255 / 97%));
-    box-shadow: 0 24px 64px rgb(36 88 108 / 14%), 0 0 0 1px rgb(255 255 255 / 72%) inset;
-  }
-
-  :global(html[data-color-theme='light']) .about-intro h1 {
-    background: linear-gradient(90deg, #123247 0%, #087f9c 58%, #983480 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-  }
-
-  :global(html[data-color-theme='light']) .about-lead {
-    color: #3d6073;
-  }
-
-  :global(html[data-color-theme='light']) .profile-card h2,
-  :global(html[data-color-theme='light']) .profile-card strong {
+  .about-contact-grid h2 {
+    margin: 0;
     color: var(--color-text);
+    font-size: 1.62rem;
+    font-weight: 720;
+    letter-spacing: -0.02em;
   }
 
-  :global(html[data-color-theme='light']) .profile-card small {
-    color: #587386;
+  .about-contact-grid span {
+    color: var(--color-muted);
+    font-size: 0.94rem;
   }
 
-  :global(html[data-color-theme='light']) .profile-card a,
-  :global(html[data-color-theme='light']) .profile-card > div {
-    background: rgb(244 251 253 / 92%);
+  .about-contact-grid a {
+    width: fit-content;
+    margin-top: auto;
+    color: var(--color-cyan);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    font-weight: 650;
   }
 
-  :global(html[data-color-theme='light']) .profile-card a:nth-of-type(2) {
-    background: rgb(255 247 253 / 92%);
-  }
-
-  :global(html[data-color-theme='light']) .profile-card > div {
-    background: rgb(249 253 241 / 92%);
-  }
-
-  :global(html[data-color-theme='light']) :is(.capability-list header, .tech-stack-matrix > header) {
-    color: var(--color-text);
+  :global(html[data-color-theme='light']) .tone-slate {
+    --tone: #4a6b82;
   }
 
   :global(html[data-color-theme='light']) .tone-lime {
-    --tone: #2d7568;
+    --tone: #0f7a5c;
   }
 
   :global(html[data-color-theme='light']) .capability-list header span,
   :global(html[data-color-theme='light']) .tech-stack-matrix > header span {
-    color: #006f86 !important;
+    color: #006f86;
   }
 
-  :global(html[data-color-theme='light']) .capability-card,
-  :global(html[data-color-theme='light']) .tech-stack-matrix {
-    border-color: rgb(22 112 137 / 24%);
-    background: rgb(248 253 255 / 94%);
-  }
-
-  :global(html[data-color-theme='light']) :is(.radar-grid, .capability-radar line) {
-    stroke: rgb(8 143 172 / 42%);
-  }
-
-  :global(html[data-color-theme='light']) .radar-grid.inner {
-    stroke: rgb(188 47 156 / 46%);
-  }
-
-  :global(html[data-color-theme='light']) .radar-value {
-    fill: rgb(16 193 217 / 22%);
-    stroke: rgb(8 127 156 / 72%);
-  }
-
-  :global(html[data-color-theme='light']) .radar-label {
-    fill: #31586c;
-  }
-
-  :global(html[data-color-theme='light']) .capability-radar > div {
-    border-color: rgb(12 102 128 / 28%);
-    background: rgb(238 250 253 / 96%);
-    box-shadow: 0 10px 28px rgb(16 91 112 / 16%);
-  }
-
-  :global(html[data-color-theme='light']) .capability-radar strong {
-    color: #123247;
-  }
-
-  :global(html[data-color-theme='light']) .capability-radar span {
-    color: #496c7f;
-  }
-
-  :global(html[data-color-theme='light']) .capability-row,
-  :global(html[data-color-theme='light']) .stack-grid p span {
-    color: var(--color-text);
-  }
-
-  :global(html[data-color-theme='light']) .capability-row > div {
-    background: rgb(28 95 116 / 14%);
-  }
-
-  :global(html[data-color-theme='light']) .stack-grid article {
-    border-color: rgb(22 112 137 / 24%);
-    background: rgb(235 247 251 / 92%);
-    box-shadow: 0 8px 22px rgb(36 88 108 / 8%);
-  }
-
-  :global(html[data-color-theme='light']) .stack-grid h3 {
-    color: #0785a2;
-  }
-
-  :global(html[data-color-theme='light']) .stack-grid small {
-    color: #587386;
-  }
-
-  :global(html[data-color-theme='light']) .stack-grid p span {
-    border-color: rgb(103 153 45 / 28%);
-    background: rgb(249 253 241 / 92%);
-  }
-
-  :global(html[data-color-theme='light']) .about-achievements article {
-    background:
-      linear-gradient(145deg, color-mix(in srgb, var(--tone) 9%, white), rgb(255 255 255 / 94%));
-    box-shadow: 0 12px 32px rgb(36 88 108 / 9%);
-  }
-
-  :global(html[data-color-theme='light']) .about-achievements .tone-lime {
-    border-color: rgb(45 117 104 / 30%);
-    background: linear-gradient(145deg, rgb(232 246 242 / 98%), rgb(255 255 255 / 96%));
-  }
-
-  :global(html[data-color-theme='light']) .about-achievements .tone-lime > strong {
-    color: #2d7568;
+  @media (prefers-reduced-motion: reduce) {
+    .radar-value,
+    .capability-row i {
+      transition: none !important;
+      transform: none !important;
+      opacity: 1 !important;
+    }
   }
 
   @media (max-width: 1040px) {
@@ -685,10 +637,6 @@ const achievements = [
       text-align: left;
     }
 
-    .capability-model {
-      gap: 16px;
-    }
-
     .about-achievements {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -697,13 +645,13 @@ const achievements = [
   @media (max-width: 700px) {
     .about-page { padding-top: 28px; }
     .about-hero { padding: 26px 22px; }
-    .about-intro h1 { font-size: clamp(2rem, 10vw, 2.8rem); }
+    .about-intro h1 { font-size: clamp(1.95rem, 9vw, 2.6rem); }
     .profile-card { grid-template-columns: 1fr; }
     .capability-card { grid-template-columns: 1fr; }
     .capability-radar { justify-self: center; }
     .stack-grid,
     .about-achievements,
     .about-contact-grid { grid-template-columns: 1fr; }
-    .capability-heading h2 { font-size: 2rem; }
+    .capability-heading h2 { font-size: 1.85rem; }
   }
 </style>

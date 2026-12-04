@@ -4,16 +4,31 @@ import Link from './ui/Link.astro';
 import Chip from './ui/Chip.astro';
 import { formatDate, getDescription, getPrimaryCategory, getReadingTime, postUrl, taxonomySlug, type Post } from '../utils/posts';
 
-const { post } = Astro.props as { post: Post };
+type Props = {
+  post: Post;
+  revealDelay?: number;
+};
+
+const { post, revealDelay } = Astro.props as Props;
 const category = getPrimaryCategory(post);
 ---
 
-<Card as="article" class="post-card">
-  <Link class="category" href={`/category/${taxonomySlug(category)}/`}>{category}</Link>
-  <h3><Link href={postUrl(post)}>{post.data.title}</Link></h3>
+<Card
+  as="article"
+  class="post-card"
+  data-spotlight
+  data-reveal={revealDelay !== undefined ? '' : undefined}
+  style={revealDelay !== undefined ? `--reveal-delay: ${revealDelay}ms;` : undefined}
+>
+  <div class="post-card-head">
+    <Link class="category" href={`/category/${taxonomySlug(category)}/`}>{category}</Link>
+    <span class="post-arrow" aria-hidden="true">↗</span>
+  </div>
+  <h3><Link class="post-title-link" href={postUrl(post)}>{post.data.title}</Link></h3>
   <p>{getDescription(post)}</p>
   <div class="meta">
     <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+    <span class="meta-dot" aria-hidden="true">·</span>
     <span>{getReadingTime(post)} 分钟读完</span>
   </div>
   {post.data.tags.length > 0 && (
@@ -26,37 +41,100 @@ const category = getPrimaryCategory(post);
 <style>
   .post-card {
     display: grid;
+    align-content: start;
     gap: 12px;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-sm);
-    padding: 20px;
-    background: var(--surface-card);
+    border-radius: var(--radius-md);
+    padding: 22px;
+  }
+
+  .post-card:hover {
+    border-color: var(--color-line-strong);
+    background-color: var(--surface-card-hover);
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-4px);
+  }
+
+  .post-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
   }
 
   .category {
     width: fit-content;
-    color: var(--color-magenta);
-    font-size: 0.75rem;
-    font-weight: 800;
+    border: 1px solid color-mix(in srgb, var(--color-cyan) 24%, var(--color-line));
+    border-radius: 999px;
+    padding: 2px 10px;
+    background: color-mix(in srgb, var(--color-cyan) 8%, transparent);
+    color: var(--color-cyan);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 650;
+    letter-spacing: 0.03em;
+  }
+
+  .category:hover {
+    border-color: color-mix(in srgb, var(--color-cyan) 50%, transparent);
+    background: color-mix(in srgb, var(--color-cyan) 14%, transparent);
+  }
+
+  .post-arrow {
+    color: var(--color-subtle);
+    font-size: 0.9rem;
+    transition: transform 260ms var(--ease-spring), color 200ms ease;
+  }
+
+  .post-card:hover .post-arrow {
+    color: var(--color-cyan);
+    transform: translate(3px, -3px);
   }
 
   h3 {
     margin: 0;
-    font-size: 1.2rem;
-    line-height: 1.35;
+    font-size: 1.15rem;
+    font-weight: 680;
+    letter-spacing: -0.015em;
+    line-height: 1.4;
+  }
+
+  .post-title-link {
+    display: block;
+    width: 100%;
+    color: var(--color-text);
+  }
+
+  .post-card:hover .post-title-link {
+    color: var(--color-cyan);
   }
 
   p {
     margin: 0;
     color: var(--color-muted);
-    font-size: 0.94rem;
+    font-size: 0.92rem;
+    line-height: 1.66;
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
   }
 
   .meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
     color: var(--color-subtle);
-    font-size: 0.78rem;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+  }
+
+  .meta-dot {
+    opacity: 0.5;
+  }
+
+  .chip-list {
+    margin-top: 4px;
   }
 </style>

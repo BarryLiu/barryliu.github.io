@@ -23,11 +23,15 @@ const description = getDescription(post);
 const postStatsEnabled = site.postStats?.enabled === true;
 const commentsEnabled = site.comments?.enabled === true && site.comments.provider === 'giscus';
 const githubOAuthEnabled = site.features?.githubOAuth === true;
+const tocHeadings = headings.filter((heading) => heading.depth <= 3).slice(0, 18);
 ---
 
 <BaseLayout title={post.data.title} description={description} canonical={postUrl(post)}>
+  <div class="reading-progress" aria-hidden="true">
+    <span class="reading-progress-bar" data-reading-progress></span>
+  </div>
   <Card as="article" class="post-shell container">
-    <header class="post-hero">
+    <header class="post-hero" data-reveal>
       <Chip as="a" href={`/category/${taxonomySlug(category)}/`} class="category">{category}</Chip>
       <h1>{post.data.title}</h1>
       <p>{description}</p>
@@ -40,21 +44,21 @@ const githubOAuthEnabled = site.features?.githubOAuth === true;
     </header>
 
     <div class="post-grid">
-      <div class="prose">
+      <div class="prose" data-post-prose>
         <slot />
         <nav class="post-neighbors" aria-label="上一篇和下一篇">
-          {previous && <Card as="a" href={postUrl(previous)} variant="secondary"><span>上一篇</span><strong>{previous.data.title}</strong></Card>}
-          {next && <Card as="a" href={postUrl(next)} variant="secondary"><span>下一篇</span><strong>{next.data.title}</strong></Card>}
+          {previous && <Card as="a" href={postUrl(previous)} variant="secondary" data-spotlight><span>← 上一篇</span><strong>{previous.data.title}</strong></Card>}
+          {next && <Card as="a" href={postUrl(next)} variant="secondary" data-spotlight><span>下一篇 →</span><strong>{next.data.title}</strong></Card>}
         </nav>
         {postStatsEnabled && <PostStats slug={post.data.postSlug} variant="compact" />}
         <CommentPanel />
       </div>
 
-      <Card as="aside" class="toc" aria-label="文章目录">
+      <Card as="aside" class="toc" aria-label="文章目录" data-post-toc>
         <strong>目录</strong>
         <nav>
-          {headings.filter((heading) => heading.depth <= 3).slice(0, 18).map((heading) => (
-            <Link class={`depth-${heading.depth}`} href={`#${heading.slug}`}>{heading.text}</Link>
+          {tocHeadings.map((heading) => (
+            <Link class={`toc-link depth-${heading.depth}`} href={`#${heading.slug}`} data-toc-link={heading.slug}>{heading.text}</Link>
           ))}
         </nav>
       </Card>
@@ -64,14 +68,96 @@ const githubOAuthEnabled = site.features?.githubOAuth === true;
   <MermaidRenderer />
 </BaseLayout>
 
+<script is:inline>
+  (() => {
+    if (window.__flyingFishPostReadingLoaded) return;
+    window.__flyingFishPostReadingLoaded = true;
+
+    const setupPostReading = () => {
+      const progressBar = document.querySelector('[data-reading-progress]');
+      const tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
+      const headingEls = tocLinks
+        .map((link) => {
+          const slug = link.getAttribute('data-toc-link');
+          return slug ? document.getElementById(slug) : null;
+        })
+        .filter((el) => el instanceof HTMLElement);
+
+      let frame = 0;
+
+      const update = () => {
+        frame = 0;
+        if (progressBar instanceof HTMLElement) {
+          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+          progressBar.style.transform = `scaleX(${ratio})`;
+        }
+
+        if (headingEls.length && tocLinks.length) {
+          const threshold = 140;
+          let activeId = headingEls[0].id;
+          for (const heading of headingEls) {
+            if (heading.getBoundingClientRect().top <= threshold) activeId = heading.id;
+            else break;
+          }
+          tocLinks.forEach((link) => {
+            const isActive = link.getAttribute('data-toc-link') === activeId;
+            link.classList.toggle('is-active', isActive);
+            if (isActive) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
+          });
+        }
+      };
+
+      const onScroll = () => {
+        if (!frame) frame = requestAnimationFrame(update);
+      };
+
+      update();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', setupPostReading, { once: true });
+    } else {
+      setupPostReading();
+    }
+  })();
+</script>
+
 <style>
+  .reading-progress {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 90;
+    height: 3px;
+    pointer-events: none;
+    background: rgb(255 255 255 / 4%);
+  }
+
+  .reading-progress-bar {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-cyan), color-mix(in srgb, var(--color-cyan) 62%, #ffffff));
+    box-shadow: 0 0 12px color-mix(in srgb, var(--color-cyan) 70%, transparent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    will-change: transform;
+  }
+
   .post-shell {
     width: var(--container);
     border: 0;
     border-radius: 0;
-    padding: 64px 0 90px;
+    padding: 58px 0 90px;
     background: transparent;
     box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .post-hero {
@@ -83,38 +169,44 @@ const githubOAuthEnabled = site.features?.githubOAuth === true;
 
   .category {
     width: fit-content;
-    border: 1px solid var(--color-line-strong);
+    border: 1px solid color-mix(in srgb, var(--color-cyan) 30%, var(--color-line));
     border-radius: 999px;
-    padding: 6px 12px;
+    padding: 5px 13px;
+    background: color-mix(in srgb, var(--color-cyan) 9%, var(--surface-soft));
     color: var(--color-cyan);
-    font-size: 0.82rem;
-    font-weight: 800;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 650;
   }
 
   h1 {
     margin: 0;
     max-width: 960px;
-    font-size: clamp(2rem, 4.7vw, 3.25rem);
-    line-height: 1.12;
-    letter-spacing: 0;
+    font-size: clamp(2rem, 4.5vw, 3.1rem);
+    font-weight: 760;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
   }
 
   .post-hero p {
     margin: 0;
     color: var(--color-muted);
-    font-size: 1.05rem;
+    font-size: 1.03rem;
+    line-height: 1.75;
   }
 
   .post-meta {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 10px;
     color: var(--color-muted);
-    font-size: 0.88rem;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
   }
 
   .post-meta a {
-    color: var(--color-lime);
+    color: var(--color-cyan);
   }
 
   .post-grid {
@@ -138,30 +230,55 @@ const githubOAuthEnabled = site.features?.githubOAuth === true;
     position: sticky;
     top: 104px;
     display: grid;
+    max-height: calc(100vh - 136px);
+    overflow-y: auto;
     gap: 12px;
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-sm);
-    padding: 16px;
+    border-radius: var(--radius-md);
+    padding: 18px 16px;
     background: var(--surface-card);
   }
 
   .toc strong {
     color: var(--color-text);
+    font-size: 0.88rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
   }
 
   .toc nav {
     display: grid;
-    gap: 8px;
+    gap: 4px;
+    border-left: 1px solid var(--color-line);
   }
 
-  .toc a {
+  .toc .toc-link {
+    display: block;
+    width: 100%;
+    border-left: 2px solid transparent;
+    border-radius: 0 8px 8px 0;
+    margin-left: -1px;
+    padding: 5px 10px 5px 12px;
     color: var(--color-muted);
-    font-size: 0.86rem;
-    line-height: 1.4;
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+
+  .toc .toc-link:hover {
+    color: var(--color-text);
+    background: var(--surface-soft);
+  }
+
+  .toc .toc-link.is-active {
+    border-left-color: var(--color-cyan);
+    background: color-mix(in srgb, var(--color-cyan) 9%, transparent);
+    color: var(--color-cyan);
+    font-weight: 620;
   }
 
   .toc .depth-3 {
-    padding-left: 12px;
+    padding-left: 22px;
+    font-size: 0.8rem;
   }
 
   .post-neighbors {
@@ -175,19 +292,33 @@ const githubOAuthEnabled = site.features?.githubOAuth === true;
     display: grid;
     gap: 6px;
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-sm);
-    padding: 16px;
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
     background: var(--surface-card);
+  }
+
+  .post-neighbors a:hover {
+    border-color: var(--color-line-strong);
+    background: var(--surface-card-hover);
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
   }
 
   .post-neighbors span {
     color: var(--color-subtle);
-    font-size: 0.78rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
   }
 
   .post-neighbors strong {
     color: var(--color-text);
-    line-height: 1.35;
+    font-weight: 650;
+    line-height: 1.4;
+    transition: color 180ms ease;
+  }
+
+  .post-neighbors a:hover strong {
+    color: var(--color-cyan);
   }
 
   @media (max-width: 980px) {

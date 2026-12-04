@@ -8,8 +8,8 @@ const { postCount = 0 } = Astro.props;
 
 <section class="hero">
   <div class="container hero-grid">
-    <Card class="hero-copy hero-card">
-      <p class="hero-eyebrow" data-i18n-zh="赛博水族馆 / AI 工程博客 / 默认中文" data-i18n-en="Cyber Aquarium / AI Engineering Blog / EN Ready"><span></span>赛博水族馆 / AI 工程博客 / 默认中文</p>
+    <Card class="hero-copy hero-card" data-spotlight>
+      <p class="hero-eyebrow"><span class="hero-eyebrow-dot" aria-hidden="true"></span><span data-i18n-zh="赛博水族馆 / AI 工程博客 / 默认中文" data-i18n-en="Cyber Aquarium / AI Engineering Blog / EN Ready">赛博水族馆 / AI 工程博客 / 默认中文</span></p>
       <h1 data-i18n-html data-i18n-zh="一条想飞的鱼，<br />把深海写成天空。" data-i18n-en="A flying fish,<br />turning deep water into sky.">一条想飞的鱼，<br />把深海写成天空。</h1>
       <p
         class="hero-desc"
@@ -144,93 +144,140 @@ const { postCount = 0 } = Astro.props;
 
 <style>
   .hero {
-    min-height: 824px;
-    padding: 40px 0 34px;
+    min-height: 760px;
+    padding: 36px 0 34px;
   }
 
   .hero-grid {
     display: grid;
     grid-template-columns: minmax(0, 746px) minmax(360px, 526px);
-    gap: 40px;
-    align-items: center;
+    gap: 32px;
+    align-items: stretch;
   }
 
   .hero-copy {
     display: grid;
-    gap: 25px;
-    min-height: 650px;
+    gap: 24px;
+    min-height: 620px;
     align-content: center;
   }
 
   .hero-card {
-    border: 1px solid rgb(40 247 255 / 20%);
+    border: 1px solid var(--color-line);
     border-radius: 34px;
-    padding: 44px 40px;
+    padding: 48px 44px;
     background: var(--hero-background);
-    box-shadow: 0 30px 80px rgb(0 0 0 / 38%), var(--shadow-glow);
+    box-shadow: var(--shadow-glow);
+  }
+
+  .hero-card:hover {
+    border-color: var(--color-line-strong);
+  }
+
+  .hero-eyebrow,
+  .hero-card h1,
+  .hero-desc,
+  .hero-card .button-row,
+  .signals {
+    animation: hero-rise 480ms var(--ease-out-expo) both;
   }
 
   .hero-eyebrow {
+    animation-delay: 0ms;
     display: inline-flex;
     width: fit-content;
     align-items: center;
     gap: 9px;
-    border: 1px solid rgb(40 247 255 / 32%);
+    border: 1px solid var(--color-line);
     border-radius: 999px;
     margin: 0;
-    padding: 8px 12px;
-    background: rgb(8 47 73 / 20%);
-    color: var(--color-cyan);
-    font-size: 0.78rem;
-    font-weight: 800;
+    padding: 6px 13px;
+    background: var(--surface-soft);
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
   }
 
-  .hero-eyebrow span {
-    width: 8px;
-    height: 8px;
+  .hero-eyebrow-dot {
+    width: 6px;
+    height: 6px;
+    flex: 0 0 6px;
     border-radius: 50%;
-    background: var(--color-magenta);
-    box-shadow: 0 0 18px var(--color-magenta);
+    background: var(--color-cyan);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--color-cyan) 60%, transparent);
+    animation: hero-dot-breathe 3.6s ease-in-out infinite;
   }
 
-  h1 {
+  .hero-card h1 {
+    animation-delay: 45ms;
     margin: 0;
-    max-width: 760px;
+    max-width: 720px;
     color: var(--hero-heading-start);
-    background: linear-gradient(90deg, var(--hero-heading-start) 0%, var(--color-cyan) 48%, var(--color-magenta) 100%);
+    background: linear-gradient(
+      180deg,
+      var(--hero-heading-start) 0%,
+      color-mix(in srgb, var(--hero-heading-start) 78%, var(--color-cyan)) 100%
+    );
     -webkit-background-clip: text;
     background-clip: text;
-    font-size: clamp(4rem, 6.4vw, 4.75rem);
-    line-height: 1.03;
-    letter-spacing: 0;
+    font-size: clamp(2.8rem, 4.9vw, 4.15rem);
+    font-weight: 780;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
     -webkit-text-fill-color: transparent;
   }
 
   .hero-desc {
-    max-width: 680px;
+    animation-delay: 90ms;
+    max-width: 620px;
     margin: 0;
-    color: #b8c7d2;
-    font-size: 1.06rem;
+    color: var(--color-muted);
+    font-size: 1.02rem;
+    line-height: 1.78;
+  }
+
+  .hero-card .button-row {
+    animation-delay: 135ms;
+    margin-top: 4px;
   }
 
   .signals {
+    animation-delay: 180ms;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
-    max-width: 640px;
+    max-width: 620px;
+    margin-top: 6px;
   }
 
   .signals div {
     border: 1px solid var(--color-line);
     border-radius: var(--radius-sm);
-    padding: 15px;
+    padding: 16px 16px 14px;
     background: var(--surface-soft);
+    box-shadow: var(--glass-rim);
+    transition:
+      transform 260ms var(--ease-spring),
+      border-color 220ms ease,
+      background-color 220ms ease;
+  }
+
+  .signals div:hover {
+    border-color: var(--color-line-strong);
+    background: color-mix(in srgb, var(--color-cyan) 6%, var(--surface-soft));
+    transform: translateY(-2px);
   }
 
   .signals strong {
     display: block;
+    margin-bottom: 5px;
     color: var(--color-text);
-    font-size: 1.8rem;
+    font-family: var(--font-mono);
+    font-size: 1.5rem;
+    font-weight: 750;
+    letter-spacing: -0.02em;
     line-height: 1;
   }
 
@@ -239,7 +286,7 @@ const { postCount = 0 } = Astro.props;
   }
 
   .signals div:nth-child(3) strong {
-    color: var(--color-magenta);
+    color: var(--color-text);
   }
 
   .signals span {
@@ -249,13 +296,51 @@ const { postCount = 0 } = Astro.props;
 
   .aquarium {
     position: relative;
-    min-height: 650px;
+    min-height: 620px;
     overflow: hidden;
-    border: 1px solid rgb(69 212 235 / 18%);
+    border: 1px solid var(--color-line);
     border-radius: 30px;
     background: #dff5fb;
-    box-shadow: inset 0 -90px 130px rgb(2 10 24 / 38%), 0 24px 70px rgb(13 64 94 / 22%);
+    box-shadow: inset 0 -80px 120px rgb(2 10 24 / 28%), var(--shadow-glow);
     isolation: isolate;
+    transition: border-color 320ms ease, box-shadow 360ms var(--ease-out-expo), transform 360ms var(--ease-out-expo);
+  }
+
+  .aquarium:hover {
+    border-color: var(--color-line-strong);
+    box-shadow: inset 0 -80px 120px rgb(2 10 24 / 28%), var(--shadow-hover);
+  }
+
+  :global(html[data-color-theme='dark']) .aquarium {
+    background: #0d1d2d;
+  }
+
+  :global(html[data-color-theme='dark']) .sky-stage {
+    background:
+      radial-gradient(circle at 72% 24%, rgb(176 232 248 / 26%), transparent 22%),
+      radial-gradient(circle at 68% 30%, rgb(86 204 242 / 14%), transparent 38%),
+      linear-gradient(180deg, #0d1b2c 0%, #132c43 44%, #18425e 78%, #1c5b78 100%);
+  }
+
+  :global(html[data-color-theme='dark']) .cloud {
+    background: radial-gradient(ellipse, rgb(186 226 244 / 24%), rgb(120 184 214 / 12%) 56%, transparent 74%);
+    opacity: 0.62;
+  }
+
+  :global(html[data-color-theme='dark']) .cyber-sun {
+    background: radial-gradient(circle, rgb(232 249 255 / 72%) 0 20%, rgb(86 204 242 / 30%) 46%, transparent 74%);
+    box-shadow: 0 0 56px rgb(86 204 242 / 28%);
+  }
+
+  :global(html[data-color-theme='dark']) .surface-glow {
+    background: radial-gradient(ellipse, rgb(168 238 250 / 56%), rgb(56 184 216 / 24%) 38%, transparent 70%);
+  }
+
+  :global(html[data-color-theme='dark']) .orbit-keyword > span {
+    border: 1px solid rgb(166 226 244 / 22%);
+    background: rgb(11 24 39 / 72%);
+    box-shadow: 0 6px 18px rgb(0 0 0 / 28%);
+    color: #cdecf8;
   }
 
   .aquarium::before {
@@ -698,6 +783,22 @@ const { postCount = 0 } = Astro.props;
   .trail-particle-d { bottom: 49%; left: 45%; animation-delay: 1.25s; }
   .trail-particle-e { bottom: 56%; left: 54%; width: 3px; height: 3px; animation-delay: 1.65s; }
 
+  @keyframes hero-rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes hero-dot-breathe {
+    0%, 100% { opacity: 0.65; transform: scale(0.92); }
+    50% { opacity: 1; transform: scale(1.12); }
+  }
+
   @keyframes fish-flight {
     0% { opacity: 0; transform: translate(-30%, 62%) rotate(-5deg) scale(.64); }
     9% { opacity: 1; }
@@ -903,6 +1004,12 @@ const { postCount = 0 } = Astro.props;
       transform: translate(22%, -26%) rotate(-8deg) scale(.94);
     }
 
+    .hero-eyebrow,
+    .hero-eyebrow-dot,
+    .hero-card h1,
+    .hero-desc,
+    .hero-card .button-row,
+    .signals,
     .camera-stage,
     .fish-flight-path,
     .fish-wing,
