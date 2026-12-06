@@ -34,6 +34,7 @@ export const site = {
     { label: '首页', labelEn: 'Home', href: '/' },
     { label: 'AI 笔记', labelEn: 'AI Notes', href: '/ai-notes/' },
     { label: '知识库', labelEn: 'Knowledge', href: '/knowledge/' },
+    { label: '图谱', labelEn: 'Graph', href: '/graph/' },
     { label: '归档', labelEn: 'Archive', href: '/archive/' },
     { label: '关于', labelEn: 'About', href: '/about/' },
   ],

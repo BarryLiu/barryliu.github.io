@@ -1,11 +1,13 @@
 ---
 import Card from '../components/ui/Card.astro';
+import KnowledgeGraph from '../components/KnowledgeGraph';
 import PostCard from '../components/PostCard.astro';
 import TaxonomySwitch from '../components/TaxonomySwitch.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getKnowledgeGraph } from '../utils/graph';
 import { getAllPosts, getTaxonomyCounts } from '../utils/posts';
 
-const posts = await getAllPosts();
+const [posts, graph] = await Promise.all([getAllPosts(), getKnowledgeGraph()]);
 const categories = getTaxonomyCounts(posts, 'categories');
 const tags = getTaxonomyCounts(posts, 'tags');
 const knowledgePosts = posts.filter((post) =>
@@ -14,16 +16,61 @@ const knowledgePosts = posts.filter((post) =>
 ).slice(0, 12);
 ---
 
-<BaseLayout title="知识库" description="工程工具、数据库、脚本、工作笔记和技术资源知识库">
-  <section class="section container">
-    <div class="section-header" data-reveal>
+<BaseLayout title="知识库" description="工程工具、数据库、脚本、工作笔记和技术资源知识库与知识图谱">
+  <section class="section container" data-knowledge-page>
+    <div class="section-header knowledge-header" data-reveal>
       <div>
-        <p class="eyebrow">Knowledge Base</p>
-        <h1 class="section-title">知识库</h1>
+        <p class="eyebrow" data-i18n-zh="Knowledge Base & Graph" data-i18n-en="Knowledge Base & Graph">Knowledge Base &amp; Graph</p>
+        <h1 class="section-title" data-i18n-zh="知识库" data-i18n-en="Knowledge Base">知识库</h1>
       </div>
-      <p class="section-desc">把工具、数据库、脚本、工作记录和学习笔记按分类与标签重新组织。</p>
+      <div class="knowledge-header-right">
+        <p class="section-desc" data-i18n-zh="支持在交互式知识图谱与文章列表之间自由切换，把全部笔记按主题、高频标签与语义脉络连成一张网。" data-i18n-en="Switch between the interactive knowledge graph and curated list view across topics, high-frequency tags, and TF-IDF semantic links.">
+          支持在交互式知识图谱与文章列表之间自由切换，把全部笔记按主题、高频标签与语义脉络连成一张网。
+        </p>
+        <div class="knowledge-toolbar">
+          <div class="view-switcher" role="tablist" aria-label="视图切换" data-knowledge-tabs>
+            <button
+              type="button"
+              role="tab"
+              class="view-tab is-active"
+              aria-selected="true"
+              data-knowledge-tab="graph"
+              data-i18n-zh="知识图谱"
+              data-i18n-en="Graph View"
+            >
+              知识图谱
+            </button>
+            <button
+              type="button"
+              role="tab"
+              class="view-tab"
+              aria-selected="false"
+              data-knowledge-tab="list"
+              data-i18n-zh="文章列表"
+              data-i18n-en="List View"
+            >
+              文章列表
+            </button>
+          </div>
+          <a class="fullscreen-link" href="/graph/" data-i18n-zh="全屏图谱 ↗" data-i18n-en="Fullscreen Graph ↗">
+            全屏图谱 ↗
+          </a>
+        </div>
+      </div>
     </div>
-    <div class="knowledge-grid">
+
+    <div class="knowledge-graph-panel" data-knowledge-panel="graph">
+      <div class="graph-summary-strip" data-reveal>
+        <span><strong>{graph.meta.postCount}</strong> <em data-i18n-zh="篇文章" data-i18n-en="posts">篇文章</em></span>
+        <span><strong>{graph.meta.topicCount}</strong> <em data-i18n-zh="个主题" data-i18n-en="topics">个主题</em></span>
+        <span><strong>{graph.meta.tagCount}</strong> <em data-i18n-zh="个高频标签" data-i18n-en="top tags">个高频标签</em></span>
+        <span><strong>{graph.meta.edgeCountsByKind.link}</strong> <em data-i18n-zh="条显式互链" data-i18n-en="direct links">条显式互链</em></span>
+        <span><strong>{graph.meta.edgeCountsByKind.semantic}</strong> <em data-i18n-zh="条 TF-IDF 语义关联" data-i18n-en="TF-IDF semantic links">条 TF-IDF 语义关联</em></span>
+      </div>
+      <KnowledgeGraph client:visible mode="embedded" fullscreenHref="/graph/" knowledgeHref="/knowledge/?view=list" />
+    </div>
+
+    <div class="knowledge-grid" data-knowledge-panel="list" hidden>
       <div class="grid two">
         {knowledgePosts.map((post, index) => <PostCard post={post} revealDelay={Math.min(index, 7) * 45} />)}
       </div>
@@ -35,7 +82,168 @@ const knowledgePosts = posts.filter((post) =>
   </section>
 </BaseLayout>
 
+<script is:inline>
+  (() => {
+    const initKnowledgeSwitcher = () => {
+      const root = document.querySelector('[data-knowledge-page]');
+      if (!(root instanceof HTMLElement) || root.dataset.switcherReady === 'true') return;
+      root.dataset.switcherReady = 'true';
+
+      const tabs = Array.from(root.querySelectorAll('[data-knowledge-tab]'));
+      const panels = Array.from(root.querySelectorAll('[data-knowledge-panel]'));
+
+      const applyView = (view, syncUrl = true) => {
+        const nextView = view === 'list' ? 'list' : 'graph';
+        tabs.forEach((tab) => {
+          const active = tab.getAttribute('data-knowledge-tab') === nextView;
+          tab.classList.toggle('is-active', active);
+          tab.setAttribute('aria-selected', String(active));
+        });
+        panels.forEach((panel) => {
+          const active = panel.getAttribute('data-knowledge-panel') === nextView;
+          if (panel instanceof HTMLElement) {
+            panel.hidden = !active;
+          }
+        });
+        if (syncUrl) {
+          const url = new URL(window.location.href);
+          if (nextView === 'list') url.searchParams.set('view', 'list');
+          else url.searchParams.delete('view');
+          window.history.replaceState({}, '', url);
+        }
+      };
+
+      const params = new URLSearchParams(window.location.search);
+      applyView(params.get('view') === 'list' ? 'list' : 'graph', false);
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const view = tab.getAttribute('data-knowledge-tab');
+          applyView(view === 'list' ? 'list' : 'graph', true);
+        });
+      });
+    };
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initKnowledgeSwitcher, { once: true });
+    } else {
+      initKnowledgeSwitcher();
+    }
+    document.addEventListener('astro:page-load', initKnowledgeSwitcher);
+  })();
+</script>
+
 <style>
+  .knowledge-header {
+    align-items: flex-end;
+    gap: 20px;
+  }
+
+  .knowledge-header-right {
+    display: grid;
+    justify-items: end;
+    gap: 14px;
+    max-width: 560px;
+  }
+
+  .knowledge-header-right .section-desc {
+    text-align: right;
+  }
+
+  .knowledge-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .view-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    padding: 4px;
+    background: var(--surface-card);
+  }
+
+  .view-tab {
+    border: 1px solid transparent;
+    border-radius: 999px;
+    padding: 7px 16px;
+    background: transparent;
+    color: var(--color-muted);
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition: all 180ms ease;
+  }
+
+  .view-tab:hover {
+    color: var(--color-text);
+  }
+
+  .view-tab.is-active {
+    border-color: color-mix(in srgb, var(--color-cyan) 36%, var(--color-line));
+    background: color-mix(in srgb, var(--color-cyan) 14%, var(--surface-soft));
+    color: var(--color-cyan);
+    box-shadow: var(--nav-item-shadow);
+  }
+
+  .fullscreen-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 999px;
+    padding: 8px 15px;
+    background: var(--surface-card);
+    color: var(--color-text);
+    font-size: 0.82rem;
+    font-weight: 640;
+    transition: border-color 180ms ease, color 180ms ease, transform 180ms ease;
+  }
+
+  .fullscreen-link:hover {
+    border-color: var(--color-cyan);
+    color: var(--color-cyan);
+    transform: translateY(-1px);
+  }
+
+  .knowledge-graph-panel {
+    display: grid;
+    gap: 14px;
+  }
+
+  .knowledge-graph-panel[hidden],
+  .knowledge-grid[hidden] {
+    display: none;
+  }
+
+  .graph-summary-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    padding: 11px 16px;
+    background: var(--surface-card);
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+  }
+
+  .graph-summary-strip strong {
+    color: var(--color-cyan);
+    font-weight: 700;
+  }
+
+  .graph-summary-strip em {
+    font-style: normal;
+  }
+
   .knowledge-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(280px, 0.42fr);
@@ -51,6 +259,14 @@ const knowledgePosts = posts.filter((post) =>
   }
 
   @media (max-width: 920px) {
+    .knowledge-header-right {
+      justify-items: start;
+    }
+
+    .knowledge-header-right .section-desc {
+      text-align: left;
+    }
+
     .knowledge-grid {
       grid-template-columns: 1fr;
     }

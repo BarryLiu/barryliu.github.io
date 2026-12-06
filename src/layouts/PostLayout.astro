@@ -3,11 +3,13 @@ import Card from '../components/ui/Card.astro';
 import Chip from '../components/ui/Chip.astro';
 import Link from '../components/ui/Link.astro';
 import CommentPanel from '../components/CommentPanel.astro';
+import KnowledgeGraph from '../components/KnowledgeGraph';
 import MermaidRenderer from '../components/MermaidRenderer.astro';
 import PostFloatingActions from '../components/PostFloatingActions.astro';
 import PostStats from '../components/PostStats.astro';
 import BaseLayout from './BaseLayout.astro';
 import { site } from '../data/site';
+import { getLocalGraphForPost } from '../utils/graph';
 import { formatDate, getDescription, getPrimaryCategory, getReadingTime, postUrl, taxonomySlug, type Post } from '../utils/posts';
 
 type Props = {
@@ -24,6 +26,13 @@ const postStatsEnabled = site.postStats?.enabled === true;
 const commentsEnabled = site.comments?.enabled === true && site.comments.provider === 'giscus';
 const githubOAuthEnabled = site.features?.githubOAuth === true;
 const tocHeadings = headings.filter((heading) => heading.depth <= 3).slice(0, 18);
+const localGraph = await getLocalGraphForPost(post.data.postSlug);
+const relationBadge = (kind: string, similarity?: number) => {
+  if (kind === 'series') return '同系列';
+  if (kind === 'semantic') return similarity ? `语义 ${Math.round(similarity * 100)}%` : '语义关联';
+  if (kind === 'tag-related') return '标签共现';
+  return '相关';
+};
 ---
 
 <BaseLayout title={post.data.title} description={description} canonical={postUrl(post)}>
@@ -54,14 +63,73 @@ const tocHeadings = headings.filter((heading) => heading.depth <= 3).slice(0, 18
         <CommentPanel />
       </div>
 
-      <Card as="aside" class="toc" aria-label="文章目录" data-post-toc>
-        <strong>目录</strong>
-        <nav>
-          {tocHeadings.map((heading) => (
-            <Link class={`toc-link depth-${heading.depth}`} href={`#${heading.slug}`} data-toc-link={heading.slug}>{heading.text}</Link>
-          ))}
-        </nav>
-      </Card>
+      <div class="post-sidebar">
+        <Card as="aside" class="toc" aria-label="文章目录" data-post-toc>
+          <strong data-i18n-zh="目录" data-i18n-en="Contents">目录</strong>
+          <nav>
+            {tocHeadings.map((heading) => (
+              <Link class={`toc-link depth-${heading.depth}`} href={`#${heading.slug}`} data-toc-link={heading.slug}>{heading.text}</Link>
+            ))}
+          </nav>
+        </Card>
+
+        <Card as="aside" class="local-graph-card" aria-label="局部知识图谱" data-local-graph>
+          <div class="local-graph-head">
+            <strong data-i18n-zh="知识脉络" data-i18n-en="Local Graph">知识脉络</strong>
+            <a
+              class="local-graph-more"
+              href={`/graph/?focus=${encodeURIComponent(post.data.postSlug)}`}
+              data-i18n-zh="全屏图谱 ↗"
+              data-i18n-en="Full Graph ↗"
+            >
+              全屏图谱 ↗
+            </a>
+          </div>
+          <KnowledgeGraph client:visible mode="local" focusSlug={post.data.postSlug} fullscreenHref="/graph/" />
+
+          {localGraph.backlinks.length > 0 && (
+            <div class="local-graph-section">
+              <span class="local-graph-label" data-i18n-zh="反向引用" data-i18n-en="Backlinks">反向引用</span>
+              <ul class="local-graph-links">
+                {localGraph.backlinks.slice(0, 4).map((item) => (
+                  <li>
+                    <a href={item.url}>{item.title}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {localGraph.outbound.length > 0 && (
+            <div class="local-graph-section">
+              <span class="local-graph-label" data-i18n-zh="正文引用" data-i18n-en="Links To">正文引用</span>
+              <ul class="local-graph-links">
+                {localGraph.outbound.slice(0, 4).map((item) => (
+                  <li>
+                    <a href={item.url}>{item.title}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {localGraph.related.length > 0 && (
+            <div class="local-graph-section">
+              <span class="local-graph-label" data-i18n-zh="关联延伸" data-i18n-en="Related">关联延伸</span>
+              <ul class="local-graph-links">
+                {localGraph.related.slice(0, 4).map((item) => (
+                  <li>
+                    <a href={item.url}>
+                      <span>{item.title}</span>
+                      <em class="local-graph-badge">{relationBadge(item.kind, item.similarity)}</em>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </Card>
+      </div>
     </div>
   </Card>
   <PostFloatingActions postSlug={post.data.postSlug} commentsEnabled={commentsEnabled} githubOAuthEnabled={githubOAuthEnabled} />
@@ -212,8 +280,8 @@ const tocHeadings = headings.filter((heading) => heading.depth <= 3).slice(0, 18
   .post-grid {
     display: grid;
     min-width: 0;
-    grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
-    gap: clamp(32px, 4vw, 58px);
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 286px);
+    gap: clamp(28px, 3.6vw, 48px);
     align-items: start;
   }
 
@@ -226,20 +294,30 @@ const tocHeadings = headings.filter((heading) => heading.depth <= 3).slice(0, 18
     max-width: 100%;
   }
 
-  .toc {
+  .post-sidebar {
     position: sticky;
-    top: 104px;
+    top: 96px;
     display: grid;
-    max-height: calc(100vh - 136px);
+    gap: 14px;
+    max-height: calc(100vh - 112px);
+    overflow-y: auto;
+    padding-bottom: 24px;
+    scrollbar-width: thin;
+  }
+
+  .toc {
+    display: grid;
+    max-height: 30vh;
     overflow-y: auto;
     gap: 12px;
     border: 1px solid var(--color-line);
     border-radius: var(--radius-md);
-    padding: 18px 16px;
+    padding: 16px;
     background: var(--surface-card);
   }
 
-  .toc strong {
+  .toc strong,
+  .local-graph-head strong {
     color: var(--color-text);
     font-size: 0.88rem;
     font-weight: 700;
@@ -279,6 +357,87 @@ const tocHeadings = headings.filter((heading) => heading.depth <= 3).slice(0, 18
   .toc .depth-3 {
     padding-left: 22px;
     font-size: 0.8rem;
+  }
+
+  .local-graph-card {
+    display: grid;
+    gap: 12px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    background: var(--surface-card);
+  }
+
+  .local-graph-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .local-graph-more {
+    color: var(--color-cyan);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  .local-graph-more:hover {
+    text-decoration: underline;
+  }
+
+  .local-graph-section {
+    display: grid;
+    gap: 6px;
+    border-top: 1px solid var(--color-line);
+    padding-top: 10px;
+  }
+
+  .local-graph-label {
+    color: var(--color-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.69rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .local-graph-links {
+    display: grid;
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .local-graph-links a {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    border-radius: 8px;
+    padding: 4px 6px;
+    color: var(--color-muted);
+    font-size: 0.78rem;
+    line-height: 1.4;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .local-graph-links a:hover {
+    background: var(--surface-soft);
+    color: var(--color-cyan);
+  }
+
+  .local-graph-badge {
+    flex-shrink: 0;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    padding: 1px 6px;
+    background: var(--surface-soft);
+    color: var(--color-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    font-style: normal;
   }
 
   .post-neighbors {
@@ -321,14 +480,25 @@ const tocHeadings = headings.filter((heading) => heading.depth <= 3).slice(0, 18
     color: var(--color-cyan);
   }
 
+  @media (min-width: 981px) and (max-width: 1480px) {
+    .post-grid {
+      padding-right: 46px;
+    }
+  }
+
   @media (max-width: 980px) {
     .post-grid {
       grid-template-columns: 1fr;
     }
 
-    .toc {
+    .post-sidebar {
       position: static;
-      order: -1;
+      max-height: none;
+      overflow: visible;
+    }
+
+    .toc {
+      max-height: none;
     }
   }
 

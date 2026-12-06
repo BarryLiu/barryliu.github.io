@@ -1,0 +1,35 @@
+---
+import KnowledgeGraph from '../components/KnowledgeGraph';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getKnowledgeGraph } from '../utils/graph';
+
+const graph = await getKnowledgeGraph();
+---
+
+<BaseLayout
+  title="知识图谱"
+  description={`交互式全站知识图谱，汇总 ${graph.meta.postCount} 篇文章、${graph.meta.topicCount} 个主题与 ${graph.meta.tagCount} 个高频标签的引用和语义关联。`}
+>
+  <section class="graph-page-shell" data-graph-page>
+    <KnowledgeGraph
+      client:load
+      mode="fullscreen"
+      fullscreenHref="/graph/"
+      knowledgeHref="/knowledge/?view=list"
+    />
+  </section>
+</BaseLayout>
+
+<style>
+  .graph-page-shell {
+    width: min(1480px, calc(100vw - 24px));
+    margin: 4px auto 24px;
+  }
+
+  @media (max-width: 720px) {
+    .graph-page-shell {
+      width: calc(100vw - 16px);
+      margin: 2px auto 16px;
+    }
+  }
+</style>
