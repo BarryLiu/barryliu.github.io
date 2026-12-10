@@ -171,6 +171,11 @@ const isCurrentNavItem = (href: string) => href === '/' ? currentPath === '/' : 
     transform: translateY(-1px);
   }
 
+  .desktop-links a:active {
+    transform: scale(0.96);
+    transition-duration: var(--duration-press);
+  }
+
   .desktop-links a[aria-current='page'] {
     color: var(--color-text);
     font-weight: 650;
@@ -209,6 +214,12 @@ const isCurrentNavItem = (href: string) => href === '/' ? currentPath === '/' : 
     color: var(--color-text);
     box-shadow: var(--nav-item-shadow);
     transform: translateY(-1.5px);
+  }
+
+  .icon-link:active,
+  .contact:active {
+    transform: scale(0.94);
+    transition-duration: var(--duration-press);
   }
 
   .icon-link {
@@ -344,13 +355,15 @@ const isCurrentNavItem = (href: string) => href === '/' ? currentPath === '/' : 
     background: var(--color-panel-strong);
     box-shadow: var(--nav-shadow);
     opacity: 0;
-    transform: translateY(-8px) scale(0.98);
+    filter: blur(6px);
+    transform: translateY(-8px) scale(0.96);
     transform-origin: top right;
-    transition: opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 180ms ease, filter 220ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   details[open] .mobile-panel {
     opacity: 1;
+    filter: blur(0);
     transform: translateY(0) scale(1);
   }
 

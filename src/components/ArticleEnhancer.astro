@@ -1,0 +1,661 @@
+<script>
+  import {
+    createVelocityTracker,
+    prefersReducedMotion,
+    projectMomentum,
+    rubberband,
+    stepSpring,
+    type SpringState,
+  } from '../utils/spring';
+
+  const COPY_ICON =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5"/></svg>';
+  const CHECK_ICON =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.8 9.6 17.4 19 8"/></svg>';
+
+  const copyText = async (text: string) => {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand('copy');
+    area.remove();
+  };
+
+  const formatLanguage = (pre: HTMLElement): string => {
+    const raw =
+      pre.getAttribute('data-language') ||
+      Array.from(pre.querySelector('code')?.classList ?? [])
+        .find((c) => c.startsWith('language-'))
+        ?.replace(/^language-/, '') ||
+      'text';
+    const normalized = raw.toLowerCase();
+    const map: Record<string, string> = {
+      plaintext: 'TEXT',
+      text: 'TEXT',
+      sh: 'SHELL',
+      bash: 'BASH',
+      zsh: 'ZSH',
+      shell: 'SHELL',
+      js: 'JAVASCRIPT',
+      ts: 'TYPESCRIPT',
+      tsx: 'TSX',
+      jsx: 'JSX',
+      py: 'PYTHON',
+      python: 'PYTHON',
+      yml: 'YAML',
+      yaml: 'YAML',
+      md: 'MARKDOWN',
+      mdx: 'MDX',
+      dockerfile: 'DOCKERFILE',
+      gitignore: 'GITIGNORE',
+      sql: 'SQL',
+      json: 'JSON',
+      html: 'HTML',
+      css: 'CSS',
+      java: 'JAVA',
+      go: 'GO',
+      rust: 'RUST',
+      swift: 'SWIFT',
+    };
+    return map[normalized] ?? raw.toUpperCase();
+  };
+
+  const enhanceCodeBlocks = (prose: HTMLElement) => {
+    const blocks = Array.from(prose.querySelectorAll<HTMLElement>('pre'));
+    for (const pre of blocks) {
+      if (pre.dataset.codeEnhanced === 'true') continue;
+      if (
+        pre.getAttribute('data-language') === 'mermaid' ||
+        pre.querySelector('code.language-mermaid') ||
+        pre.closest('.mermaid-example, .mermaid-source, .python-source, .notebook, .code-block-frame')
+      ) {
+        continue;
+      }
+
+      pre.dataset.codeEnhanced = 'true';
+      const codeEl = pre.querySelector('code');
+      const sourceText = codeEl?.textContent ?? pre.textContent ?? '';
+      const lineCount = sourceText.replace(/\n$/, '').split('\n').length;
+
+      const frame = document.createElement('div');
+      frame.className = 'code-block-frame';
+
+      const header = document.createElement('div');
+      header.className = 'code-block-header';
+
+      const meta = document.createElement('div');
+      meta.className = 'code-block-meta';
+
+      const dots = document.createElement('span');
+      dots.className = 'code-block-dots';
+      dots.setAttribute('aria-hidden', 'true');
+      dots.innerHTML = '<i></i><i></i><i></i>';
+
+      const lang = document.createElement('span');
+      lang.className = 'code-block-lang';
+      lang.textContent = formatLanguage(pre);
+      meta.append(dots, lang);
+
+      if (lineCount >= 6) {
+        const lines = document.createElement('span');
+        lines.className = 'code-block-lines';
+        lines.textContent = `${lineCount} 行`;
+        meta.append(lines);
+      }
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'code-copy-btn';
+      copyBtn.setAttribute('aria-label', '复制代码');
+      copyBtn.innerHTML = `${COPY_ICON}<span>复制</span>`;
+
+      let timer = 0;
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await copyText(sourceText);
+          copyBtn.dataset.copied = 'true';
+          copyBtn.innerHTML = `${CHECK_ICON}<span>已复制</span>`;
+        } catch {
+          copyBtn.innerHTML = `${COPY_ICON}<span>复制失败</span>`;
+        }
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          delete copyBtn.dataset.copied;
+          copyBtn.innerHTML = `${COPY_ICON}<span>复制</span>`;
+        }, 1800);
+      });
+
+      header.append(meta, copyBtn);
+      pre.parentNode?.insertBefore(frame, pre);
+      frame.append(header, pre);
+    }
+  };
+
+  const enhanceTables = (prose: HTMLElement) => {
+    const tables = Array.from(prose.querySelectorAll<HTMLTableElement>('table'));
+    for (const table of tables) {
+      if (table.closest('.prose-table-wrap')) continue;
+      const wrap = document.createElement('div');
+      wrap.className = 'prose-table-wrap';
+      const scroller = document.createElement('div');
+      scroller.className = 'prose-table-scroller';
+      table.parentNode?.insertBefore(wrap, table);
+      scroller.append(table);
+      wrap.append(scroller);
+
+      const syncScrollCue = () => {
+        const max = scroller.scrollWidth - scroller.clientWidth;
+        wrap.dataset.scrollLeft = String(scroller.scrollLeft > 4);
+        wrap.dataset.scrollRight = String(max > 4 && scroller.scrollLeft < max - 4);
+      };
+      syncScrollCue();
+      scroller.addEventListener('scroll', syncScrollCue, { passive: true });
+      window.addEventListener('resize', syncScrollCue, { passive: true });
+    }
+  };
+
+  const enhanceHeadings = (prose: HTMLElement) => {
+    const headings = Array.from(prose.querySelectorAll<HTMLElement>('h2[id], h3[id]'));
+    for (const heading of headings) {
+      if (heading.dataset.anchorEnhanced === 'true') continue;
+      heading.dataset.anchorEnhanced = 'true';
+
+      const anchor = document.createElement('button');
+      anchor.type = 'button';
+      anchor.className = 'heading-anchor';
+      anchor.setAttribute('aria-label', `复制「${heading.textContent?.trim() ?? ''}」章节链接`);
+      anchor.textContent = '#';
+
+      let timer = 0;
+      anchor.addEventListener('click', async () => {
+        const url = new URL(window.location.href);
+        url.hash = heading.id;
+        window.history.replaceState(null, '', url);
+        try {
+          await copyText(url.toString());
+          anchor.dataset.copied = 'true';
+          anchor.textContent = '✓ 已复制';
+        } catch {
+          anchor.textContent = '#';
+        }
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => {
+          delete anchor.dataset.copied;
+          anchor.textContent = '#';
+        }, 1600);
+      });
+
+      heading.append(anchor);
+    }
+  };
+
+  const setupSpringReading = () => {
+    const progressBar = document.querySelector<HTMLElement>('[data-reading-progress]');
+    const tocCard = document.querySelector<HTMLElement>('[data-post-toc]');
+    const tocNav = document.querySelector<HTMLElement>('[data-post-toc] nav');
+    const indicator = document.querySelector<HTMLElement>('[data-toc-indicator]');
+    const tocLinks = Array.from(document.querySelectorAll<HTMLElement>('[data-toc-link]'));
+    const mobileToc = document.querySelector<HTMLDetailsElement>('[data-mobile-toc]');
+    const mobileCurrent = document.querySelector<HTMLElement>('[data-mobile-toc-current]');
+    const mobileLinks = Array.from(document.querySelectorAll<HTMLElement>('[data-mobile-toc-link]'));
+
+    const headingEls = tocLinks
+      .map((link) => {
+        const slug = link.getAttribute('data-toc-link');
+        return slug ? document.getElementById(slug) : null;
+      })
+      .filter((el): el is HTMLElement => el instanceof HTMLElement);
+
+    const indicatorY: SpringState = { value: 0, velocity: 0, target: 0 };
+    const indicatorH: SpringState = { value: 28, velocity: 0, target: 28 };
+    let indicatorReady = false;
+    let springRaf = 0;
+    let lastTime = 0;
+
+    const applyIndicator = () => {
+      if (!indicator) return;
+      indicator.style.transform = `translate3d(0, ${indicatorY.value.toFixed(2)}px, 0)`;
+      indicator.style.height = `${Math.max(18, indicatorH.value).toFixed(2)}px`;
+      indicator.style.opacity = '1';
+    };
+
+    const tickIndicator = (now: number) => {
+      springRaf = 0;
+      const dt = lastTime ? (now - lastTime) / 1000 : 1 / 60;
+      lastTime = now;
+
+      const settledY = stepSpring(indicatorY, dt, { dampingRatio: 1.0, response: 0.28, restDelta: 0.15 });
+      const settledH = stepSpring(indicatorH, dt, { dampingRatio: 1.0, response: 0.28, restDelta: 0.15 });
+      applyIndicator();
+
+      if (!settledY || !settledH) {
+        springRaf = requestAnimationFrame(tickIndicator);
+      } else {
+        lastTime = 0;
+      }
+    };
+
+    const moveIndicatorTo = (link: HTMLElement | undefined) => {
+      if (!link || !indicator || !tocNav) return;
+      const targetY = link.offsetTop;
+      const targetH = link.offsetHeight;
+
+      if (!indicatorReady || prefersReducedMotion()) {
+        indicatorY.value = indicatorY.target = targetY;
+        indicatorY.velocity = 0;
+        indicatorH.value = indicatorH.target = targetH;
+        indicatorH.velocity = 0;
+        indicatorReady = true;
+        applyIndicator();
+        return;
+      }
+
+      indicatorY.target = targetY;
+      indicatorH.target = targetH;
+      if (!springRaf) {
+        lastTime = performance.now();
+        springRaf = requestAnimationFrame(tickIndicator);
+      }
+    };
+
+    let scrollFrame = 0;
+    let currentActiveId = '';
+
+    const updateReading = () => {
+      scrollFrame = 0;
+
+      if (progressBar) {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        progressBar.style.transform = `scaleX(${ratio})`;
+      }
+
+      if (headingEls.length && tocLinks.length) {
+        const threshold = 148;
+        let activeId = headingEls[0].id;
+        for (const heading of headingEls) {
+          if (heading.getBoundingClientRect().top <= threshold) activeId = heading.id;
+          else break;
+        }
+
+        if (activeId !== currentActiveId) {
+          currentActiveId = activeId;
+          let activeLink: HTMLElement | undefined;
+
+          tocLinks.forEach((link) => {
+            const isActive = link.getAttribute('data-toc-link') === activeId;
+            link.classList.toggle('is-active', isActive);
+            if (isActive) {
+              link.setAttribute('aria-current', 'location');
+              activeLink = link;
+            } else {
+              link.removeAttribute('aria-current');
+            }
+          });
+
+          mobileLinks.forEach((link) => {
+            const isActive = link.getAttribute('data-mobile-toc-link') === activeId;
+            link.classList.toggle('is-active', isActive);
+            if (isActive && mobileCurrent) {
+              mobileCurrent.textContent = link.textContent?.trim() ?? '目录';
+            }
+          });
+
+          moveIndicatorTo(activeLink);
+
+          // Keep active TOC entry comfortably inside the scrollable TOC viewport (no clipped lines)
+          if (activeLink && tocCard && tocCard.scrollHeight > tocCard.clientHeight) {
+            const cardRect = tocCard.getBoundingClientRect();
+            const linkRect = activeLink.getBoundingClientRect();
+            const pad = 28;
+            if (linkRect.top < cardRect.top + pad || linkRect.bottom > cardRect.bottom - pad) {
+              const desiredTop =
+                tocCard.scrollTop +
+                (linkRect.top - cardRect.top) -
+                (tocCard.clientHeight - linkRect.height) / 2;
+              tocCard.scrollTo({
+                top: Math.max(0, desiredTop),
+                behavior: prefersReducedMotion() ? 'auto' : 'smooth',
+              });
+            }
+          }
+        }
+      }
+    };
+
+    const onScroll = () => {
+      if (!scrollFrame) scrollFrame = requestAnimationFrame(updateReading);
+    };
+
+    mobileLinks.forEach((link) => {
+      link.addEventListener('click', () => {
+        if (mobileToc) mobileToc.open = false;
+      });
+    });
+
+    updateReading();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', () => {
+      indicatorReady = false;
+      currentActiveId = '';
+      onScroll();
+    }, { passive: true });
+  };
+
+  const setupFluidLightbox = (prose: HTMLElement) => {
+    const imgs = Array.from(prose.querySelectorAll<HTMLImageElement>('img')).filter((img) => {
+      if (img.closest('a')) return false;
+      const w = img.naturalWidth || img.clientWidth;
+      return w === 0 || w >= 100;
+    });
+    if (!imgs.length) return;
+
+    let overlay = document.querySelector<HTMLElement>('[data-apple-lightbox]');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.className = 'apple-lightbox';
+      overlay.dataset.appleLightbox = 'true';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-label', '图片预览');
+      overlay.hidden = true;
+      overlay.innerHTML = `
+        <div class="apple-lightbox-backdrop" data-lb-backdrop></div>
+        <div class="apple-lightbox-stage" data-lb-stage>
+          <img class="apple-lightbox-img" data-lb-img alt="" />
+        </div>
+        <button type="button" class="apple-lightbox-close" data-lb-close aria-label="关闭预览">×</button>
+        <p class="apple-lightbox-caption" data-lb-caption></p>
+      `;
+      document.body.appendChild(overlay);
+    }
+
+    const lb = overlay;
+    const backdrop = lb.querySelector<HTMLElement>('[data-lb-backdrop]')!;
+    const stage = lb.querySelector<HTMLElement>('[data-lb-stage]')!;
+    const lbImg = lb.querySelector<HTMLImageElement>('[data-lb-img]')!;
+    const closeBtn = lb.querySelector<HTMLButtonElement>('[data-lb-close]')!;
+    const caption = lb.querySelector<HTMLElement>('[data-lb-caption]')!;
+
+    const springX: SpringState = { value: 0, velocity: 0, target: 0 };
+    const springY: SpringState = { value: 0, velocity: 0, target: 0 };
+    const springScale: SpringState = { value: 1, velocity: 0, target: 1 };
+    const springScrim: SpringState = { value: 0, velocity: 0, target: 0 };
+
+    const tracker = createVelocityTracker(90);
+    let sourceImg: HTMLImageElement | null = null;
+    let isOpen = false;
+    let isClosing = false;
+    let isDragging = false;
+    let dragPointerId = -1;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let grabBaseX = 0;
+    let grabBaseY = 0;
+    let activeDamping = 1.0;
+    let activeResponse = 0.34;
+    let rafId = 0;
+    let lastTs = 0;
+
+    const renderTransform = () => {
+      stage.style.transform = `translate3d(${springX.value.toFixed(2)}px, ${springY.value.toFixed(2)}px, 0) scale(${Math.max(0.15, springScale.value).toFixed(4)})`;
+      lb.style.setProperty('--lb-scrim', Math.min(1, Math.max(0, springScrim.value)).toFixed(3));
+    };
+
+    const finishClose = () => {
+      isOpen = false;
+      isClosing = false;
+      lb.dataset.open = 'false';
+      lb.hidden = true;
+      document.body.style.overflow = '';
+      if (sourceImg) {
+        sourceImg.style.visibility = '';
+        sourceImg.focus({ preventScroll: true });
+      }
+      sourceImg = null;
+    };
+
+    const tick = (now: number) => {
+      rafId = 0;
+      const dt = lastTs ? (now - lastTs) / 1000 : 1 / 60;
+      lastTs = now;
+
+      const cfg = { dampingRatio: activeDamping, response: activeResponse };
+      const doneX = stepSpring(springX, dt, { ...cfg, restDelta: 0.4, restVelocity: 2 });
+      const doneY = stepSpring(springY, dt, { ...cfg, restDelta: 0.4, restVelocity: 2 });
+      const doneS = stepSpring(springScale, dt, { ...cfg, restDelta: 0.002, restVelocity: 0.02 });
+      const doneScrim = stepSpring(springScrim, dt, { dampingRatio: 1.0, response: 0.26, restDelta: 0.01, restVelocity: 0.05 });
+
+      renderTransform();
+
+      if (!doneX || !doneY || !doneS || !doneScrim) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        lastTs = 0;
+        if (isClosing) finishClose();
+      }
+    };
+
+    const ensureLoop = () => {
+      if (!rafId) {
+        lastTs = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
+    };
+
+    const computeOriginTransform = (img: HTMLImageElement) => {
+      const srcRect = img.getBoundingClientRect();
+      const stageRect = stage.getBoundingClientRect();
+      if (!stageRect.width || !stageRect.height) {
+        return { x: 0, y: 24, scale: 0.92 };
+      }
+      const srcCx = srcRect.left + srcRect.width / 2;
+      const srcCy = srcRect.top + srcRect.height / 2;
+      const targetCx = window.innerWidth / 2;
+      const targetCy = window.innerHeight / 2;
+      return {
+        x: srcCx - targetCx,
+        y: srcCy - targetCy,
+        scale: Math.min(1, Math.max(0.2, srcRect.width / stageRect.width)),
+      };
+    };
+
+    const openImage = (img: HTMLImageElement) => {
+      sourceImg = img;
+      lbImg.src = img.currentSrc || img.src;
+      lbImg.alt = img.alt || '';
+      caption.textContent = img.alt?.trim() || '';
+      lb.hidden = false;
+      isOpen = true;
+      isClosing = false;
+      document.body.style.overflow = 'hidden';
+
+      if (prefersReducedMotion()) {
+        springX.value = springX.target = 0;
+        springY.value = springY.target = 0;
+        springScale.value = springScale.target = 1;
+        springScrim.value = springScrim.target = 1;
+        renderTransform();
+        lb.dataset.open = 'true';
+        closeBtn.focus({ preventScroll: true });
+        return;
+      }
+
+      // Reset transform first to measure natural centered stage size
+      stage.style.transform = 'none';
+      const origin = computeOriginTransform(img);
+      img.style.visibility = 'hidden';
+
+      springX.value = origin.x;
+      springX.velocity = 0;
+      springX.target = 0;
+
+      springY.value = origin.y;
+      springY.velocity = 0;
+      springY.target = 0;
+
+      springScale.value = origin.scale;
+      springScale.velocity = 0;
+      springScale.target = 1;
+
+      springScrim.value = 0;
+      springScrim.velocity = 0;
+      springScrim.target = 1;
+
+      activeDamping = 1.0;
+      activeResponse = 0.34;
+      renderTransform();
+      lb.dataset.open = 'true';
+      ensureLoop();
+      closeBtn.focus({ preventScroll: true });
+    };
+
+    const dismissImage = (vx = 0, vy = 0) => {
+      if (!isOpen) return;
+      if (prefersReducedMotion()) {
+        lb.dataset.open = 'false';
+        window.setTimeout(finishClose, 180);
+        return;
+      }
+
+      isClosing = true;
+      activeDamping = 1.0;
+      activeResponse = 0.3;
+
+      if (sourceImg) {
+        // Compute symmetric return path back to the source thumbnail
+        const prevTransform = stage.style.transform;
+        stage.style.transform = 'none';
+        const origin = computeOriginTransform(sourceImg);
+        stage.style.transform = prevTransform;
+
+        springX.target = origin.x;
+        springX.velocity = vx;
+        springY.target = origin.y;
+        springY.velocity = vy;
+        springScale.target = origin.scale;
+      } else {
+        springY.target = window.innerHeight * 0.6;
+        springY.velocity = vy;
+        springScale.target = 0.86;
+      }
+
+      springScrim.target = 0;
+      ensureLoop();
+    };
+
+    // 1:1 Pointer drag with grab offset, rubber-band, momentum projection & mid-flight interruptibility
+    stage.addEventListener('pointerdown', (e) => {
+      if (!isOpen || prefersReducedMotion() || e.button !== 0) return;
+      e.preventDefault();
+      stage.setPointerCapture(e.pointerId);
+      isDragging = true;
+      isClosing = false; // Interrupt closing animation smoothly from live presentation value!
+      dragPointerId = e.pointerId;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      grabBaseX = springX.value;
+      grabBaseY = springY.value;
+      springX.velocity = 0;
+      springY.velocity = 0;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      stage.classList.add('is-dragging');
+      tracker.reset(e.clientX, e.clientY);
+    });
+
+    stage.addEventListener('pointermove', (e) => {
+      if (!isDragging || e.pointerId !== dragPointerId) return;
+      const dx = e.clientX - dragStartX;
+      const dy = e.clientY - dragStartY;
+      tracker.push(e.clientX, e.clientY);
+
+      springX.value = grabBaseX + rubberband(dx, 260, 0.5);
+      // 1:1 downward drag; gentle rubber-banding if pulled far upward
+      const rawY = grabBaseY + dy;
+      springY.value = rawY < -90 ? -90 - rubberband(Math.abs(rawY + 90), 220, 0.55) : rawY;
+
+      const dragProgress = Math.min(1, Math.hypot(springX.value * 0.4, springY.value) / 360);
+      springScale.value = 1 - dragProgress * 0.18;
+      springScrim.value = Math.max(0.18, 1 - dragProgress * 0.82);
+      renderTransform();
+    });
+
+    const releaseDrag = (e: PointerEvent) => {
+      if (!isDragging || e.pointerId !== dragPointerId) return;
+      isDragging = false;
+      dragPointerId = -1;
+      stage.classList.remove('is-dragging');
+
+      const { vx, vy } = tracker.velocity();
+      const projectedY = springY.value + projectMomentum(vy, 0.992);
+
+      if (Math.abs(projectedY) > 160 || Math.abs(springY.value) > 125) {
+        dismissImage(vx, vy);
+      } else {
+        // Momentum-driven snap back with subtle Apple spring bounce (damping ~0.82)
+        const hasFlick = Math.hypot(vx, vy) > 120;
+        activeDamping = hasFlick ? 0.82 : 1.0;
+        activeResponse = 0.34;
+        springX.target = 0;
+        springX.velocity = vx;
+        springY.target = 0;
+        springY.velocity = vy;
+        springScale.target = 1;
+        springScrim.target = 1;
+        ensureLoop();
+      }
+    };
+
+    stage.addEventListener('pointerup', releaseDrag);
+    stage.addEventListener('pointercancel', releaseDrag);
+
+    backdrop.addEventListener('click', () => dismissImage());
+    closeBtn.addEventListener('click', () => dismissImage());
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen) dismissImage();
+    });
+
+    imgs.forEach((img) => {
+      if (img.dataset.zoomable === 'true') return;
+      img.dataset.zoomable = 'true';
+      img.setAttribute('tabindex', '0');
+      img.setAttribute('role', 'button');
+      img.setAttribute('aria-label', img.alt ? `放大查看图片：${img.alt}` : '放大查看图片');
+      img.addEventListener('click', () => openImage(img));
+      img.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openImage(img);
+        }
+      });
+    });
+  };
+
+  const bootArticleEnhancer = () => {
+    const prose = document.querySelector<HTMLElement>('[data-post-prose]');
+    if (!prose) return;
+    enhanceCodeBlocks(prose);
+    enhanceTables(prose);
+    enhanceHeadings(prose);
+    setupSpringReading();
+    setupFluidLightbox(prose);
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootArticleEnhancer, { once: true });
+  } else {
+    bootArticleEnhancer();
+  }
+  document.addEventListener('astro:page-load', bootArticleEnhancer);
+</script>

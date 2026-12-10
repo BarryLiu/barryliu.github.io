@@ -24,12 +24,21 @@ export function getReadingTime(post: Post) {
 
 export function getDescription(post: Post) {
   if (post.data.description) return post.data.description;
-  return (post.body ?? '')
+  const line = (post.body ?? '')
     .replace(/```[\s\S]*?```/g, '')
     .split('\n')
-    .map((line) => line.trim())
-    .find((line) => line && !line.startsWith('#') && !line.startsWith('!['))
-    ?.slice(0, 150) ?? '';
+    .map((item) => item.trim())
+    .find((item) => item && !item.startsWith('#') && !item.startsWith('![') && !/^[-*_]{3,}$/.test(item));
+  if (!line) return '';
+  return line
+    .replace(/^(?:>\s*)+/, '')
+    .replace(/^[-*+]\s+/, '')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[*_`~]+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 150);
 }
 
 export function getPrimaryCategory(post: Post) {

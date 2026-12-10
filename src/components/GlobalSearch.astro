@@ -48,8 +48,8 @@ const { compact = false } = Astro.props;
     align-items: flex-start;
     justify-content: center;
     background: var(--surface-overlay);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(var(--glass-blur-overlay)) saturate(150%);
+    -webkit-backdrop-filter: blur(var(--glass-blur-overlay)) saturate(150%);
   }
 
   .modal__container.search-dialog {
@@ -77,6 +77,21 @@ const { compact = false } = Astro.props;
     padding: 0;
     background: var(--surface-grid);
     box-shadow: var(--overlay-shadow);
+    transform-origin: top center;
+    animation: search-materialize 280ms var(--ease-out-expo) both;
+  }
+
+  @keyframes search-materialize {
+    from {
+      opacity: 0;
+      filter: blur(8px);
+      transform: translateY(-10px) scale(0.975);
+    }
+    to {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateY(0) scale(1);
+    }
   }
 
   .search-console-head {
@@ -252,6 +267,11 @@ const { compact = false } = Astro.props;
     transform: translateX(3px);
   }
 
+  .search-result:active {
+    transform: scale(0.988);
+    transition-duration: var(--duration-press);
+  }
+
   .search-result-date {
     grid-row: 1 / span 3;
     padding-top: 2px;
@@ -325,6 +345,25 @@ const { compact = false } = Astro.props;
     background: color-mix(in srgb, var(--color-cyan) 10%, var(--surface-soft));
     color: var(--color-text);
     transform: translateY(-1px);
+  }
+
+  .search-topic-pill:active,
+  .search-console-head .button.close-button:active {
+    transform: scale(0.94);
+    transition-duration: var(--duration-press);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .modal__dialog.search-panel {
+      animation: none;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .modal__backdrop.search-backdrop {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
   }
 
   @media (max-width: 760px) {

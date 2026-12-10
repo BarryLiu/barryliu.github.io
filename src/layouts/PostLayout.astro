@@ -2,6 +2,7 @@
 import Card from '../components/ui/Card.astro';
 import Chip from '../components/ui/Chip.astro';
 import Link from '../components/ui/Link.astro';
+import ArticleEnhancer from '../components/ArticleEnhancer.astro';
 import CommentPanel from '../components/CommentPanel.astro';
 import KnowledgeGraph from '../components/KnowledgeGraph';
 import MermaidRenderer from '../components/MermaidRenderer.astro';
@@ -41,37 +42,71 @@ const relationBadge = (kind: string, similarity?: number) => {
   </div>
   <Card as="article" class="post-shell container">
     <header class="post-hero" data-reveal>
-      <Chip as="a" href={`/category/${taxonomySlug(category)}/`} class="category">{category}</Chip>
+      <nav class="post-breadcrumb" aria-label="文章路径">
+        <a href="/">首页</a>
+        <span aria-hidden="true">/</span>
+        <a href="/archive/">归档</a>
+        <span aria-hidden="true">/</span>
+        <Chip as="a" href={`/category/${taxonomySlug(category)}/`} class="category">{category}</Chip>
+      </nav>
       <h1>{post.data.title}</h1>
-      <p>{description}</p>
+      <p class="post-lead">{description}</p>
       <div class="post-meta">
         <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+        <span class="meta-sep" aria-hidden="true">·</span>
         <span>{getReadingTime(post)} 分钟读完</span>
-        {post.data.tags.slice(0, 5).map((tag) => <Chip as="a" href={`/tag/${taxonomySlug(tag)}/`}>#{tag}</Chip>)}
+        {post.data.tags.length > 0 && (
+          <div class="post-tags">
+            {post.data.tags.slice(0, 5).map((tag) => <Chip as="a" href={`/tag/${taxonomySlug(tag)}/`}>#{tag}</Chip>)}
+          </div>
+        )}
       </div>
       {postStatsEnabled && <PostStats slug={post.data.postSlug} variant="inline" />}
     </header>
+
+    {tocHeadings.length > 0 && (
+      <details class="mobile-toc" data-mobile-toc>
+        <summary>
+          <span class="mobile-toc-label">目录</span>
+          <span class="mobile-toc-current" data-mobile-toc-current>{tocHeadings[0].text}</span>
+          <span class="mobile-toc-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <nav aria-label="文章目录">
+          {tocHeadings.map((heading) => (
+            <a class={`mobile-toc-link depth-${heading.depth}`} href={`#${heading.slug}`} data-mobile-toc-link={heading.slug}>
+              {heading.text}
+            </a>
+          ))}
+        </nav>
+      </details>
+    )}
 
     <div class="post-grid">
       <div class="prose" data-post-prose>
         <slot />
         <nav class="post-neighbors" aria-label="上一篇和下一篇">
-          {previous && <Card as="a" href={postUrl(previous)} variant="secondary" data-spotlight><span>← 上一篇</span><strong>{previous.data.title}</strong></Card>}
-          {next && <Card as="a" href={postUrl(next)} variant="secondary" data-spotlight><span>下一篇 →</span><strong>{next.data.title}</strong></Card>}
+          {previous && <Card as="a" href={postUrl(previous)} variant="secondary" data-spotlight><span class="neighbor-dir"><i aria-hidden="true">←</i> 上一篇</span><strong>{previous.data.title}</strong></Card>}
+          {next && <Card as="a" href={postUrl(next)} variant="secondary" data-spotlight><span class="neighbor-dir">下一篇 <i aria-hidden="true">→</i></span><strong>{next.data.title}</strong></Card>}
         </nav>
         {postStatsEnabled && <PostStats slug={post.data.postSlug} variant="compact" />}
         <CommentPanel />
       </div>
 
       <div class="post-sidebar">
-        <Card as="aside" class="toc" aria-label="文章目录" data-post-toc>
-          <strong data-i18n-zh="目录" data-i18n-en="Contents">目录</strong>
-          <nav>
-            {tocHeadings.map((heading) => (
-              <Link class={`toc-link depth-${heading.depth}`} href={`#${heading.slug}`} data-toc-link={heading.slug}>{heading.text}</Link>
-            ))}
-          </nav>
-        </Card>
+        {tocHeadings.length > 0 && (
+          <Card as="aside" class="toc" aria-label="文章目录" data-post-toc>
+            <div class="toc-head">
+              <strong data-i18n-zh="目录" data-i18n-en="Contents">目录</strong>
+              <span class="toc-count">{tocHeadings.length}</span>
+            </div>
+            <nav>
+              <span class="toc-indicator" data-toc-indicator aria-hidden="true"></span>
+              {tocHeadings.map((heading) => (
+                <Link class={`toc-link depth-${heading.depth}`} href={`#${heading.slug}`} data-toc-link={heading.slug}>{heading.text}</Link>
+              ))}
+            </nav>
+          </Card>
+        )}
 
         <Card as="aside" class="local-graph-card" aria-label="局部知识图谱" data-local-graph>
           <div class="local-graph-head">
@@ -133,66 +168,9 @@ const relationBadge = (kind: string, similarity?: number) => {
     </div>
   </Card>
   <PostFloatingActions postSlug={post.data.postSlug} commentsEnabled={commentsEnabled} githubOAuthEnabled={githubOAuthEnabled} />
+  <ArticleEnhancer />
   <MermaidRenderer />
 </BaseLayout>
-
-<script is:inline>
-  (() => {
-    if (window.__flyingFishPostReadingLoaded) return;
-    window.__flyingFishPostReadingLoaded = true;
-
-    const setupPostReading = () => {
-      const progressBar = document.querySelector('[data-reading-progress]');
-      const tocLinks = Array.from(document.querySelectorAll('[data-toc-link]'));
-      const headingEls = tocLinks
-        .map((link) => {
-          const slug = link.getAttribute('data-toc-link');
-          return slug ? document.getElementById(slug) : null;
-        })
-        .filter((el) => el instanceof HTMLElement);
-
-      let frame = 0;
-
-      const update = () => {
-        frame = 0;
-        if (progressBar instanceof HTMLElement) {
-          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-          const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-          progressBar.style.transform = `scaleX(${ratio})`;
-        }
-
-        if (headingEls.length && tocLinks.length) {
-          const threshold = 140;
-          let activeId = headingEls[0].id;
-          for (const heading of headingEls) {
-            if (heading.getBoundingClientRect().top <= threshold) activeId = heading.id;
-            else break;
-          }
-          tocLinks.forEach((link) => {
-            const isActive = link.getAttribute('data-toc-link') === activeId;
-            link.classList.toggle('is-active', isActive);
-            if (isActive) link.setAttribute('aria-current', 'location');
-            else link.removeAttribute('aria-current');
-          });
-        }
-      };
-
-      const onScroll = () => {
-        if (!frame) frame = requestAnimationFrame(update);
-      };
-
-      update();
-      window.addEventListener('scroll', onScroll, { passive: true });
-      window.addEventListener('resize', onScroll, { passive: true });
-    };
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', setupPostReading, { once: true });
-    } else {
-      setupPostReading();
-    }
-  })();
-</script>
 
 <style>
   .reading-progress {
@@ -201,7 +179,7 @@ const relationBadge = (kind: string, similarity?: number) => {
     right: 0;
     left: 0;
     z-index: 90;
-    height: 3px;
+    height: 2.5px;
     pointer-events: none;
     background: rgb(255 255 255 / 4%);
   }
@@ -210,8 +188,8 @@ const relationBadge = (kind: string, similarity?: number) => {
     display: block;
     width: 100%;
     height: 100%;
-    background: linear-gradient(90deg, var(--color-cyan), color-mix(in srgb, var(--color-cyan) 62%, #ffffff));
-    box-shadow: 0 0 12px color-mix(in srgb, var(--color-cyan) 70%, transparent);
+    background: linear-gradient(90deg, var(--color-cyan), color-mix(in srgb, var(--color-cyan) 68%, #ffffff));
+    box-shadow: 0 0 8px color-mix(in srgb, var(--color-cyan) 45%, transparent);
     transform: scaleX(0);
     transform-origin: left center;
     will-change: transform;
@@ -221,7 +199,7 @@ const relationBadge = (kind: string, similarity?: number) => {
     width: var(--container);
     border: 0;
     border-radius: 0;
-    padding: 58px 0 90px;
+    padding: 52px 0 92px;
     background: transparent;
     box-shadow: none;
     backdrop-filter: none;
@@ -230,58 +208,189 @@ const relationBadge = (kind: string, similarity?: number) => {
 
   .post-hero {
     display: grid;
-    max-width: 900px;
-    gap: 16px;
-    margin-bottom: 42px;
+    max-width: 860px;
+    gap: 18px;
+    margin-bottom: 40px;
+    padding-bottom: 30px;
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .post-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 560;
+  }
+
+  .post-breadcrumb > a {
+    transition: color 160ms ease;
+  }
+
+  .post-breadcrumb > a:hover {
+    color: var(--color-text);
   }
 
   .category {
     width: fit-content;
     border: 1px solid color-mix(in srgb, var(--color-cyan) 30%, var(--color-line));
     border-radius: 999px;
-    padding: 5px 13px;
+    padding: 3px 11px;
     background: color-mix(in srgb, var(--color-cyan) 9%, var(--surface-soft));
     color: var(--color-cyan);
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.75rem;
     font-weight: 650;
+    letter-spacing: 0.02em;
   }
 
   h1 {
     margin: 0;
-    max-width: 960px;
-    font-size: clamp(2rem, 4.5vw, 3.1rem);
+    max-width: 860px;
+    color: var(--color-text-strong);
+    font-family: var(--font-display);
+    font-size: clamp(2.05rem, 4.2vw, 3.05rem);
     font-weight: 760;
-    line-height: 1.15;
-    letter-spacing: -0.025em;
+    line-height: 1.14;
+    letter-spacing: -0.032em;
+    text-wrap: balance;
   }
 
-  .post-hero p {
+  .post-lead {
     margin: 0;
+    max-width: 72ch;
     color: var(--color-muted);
-    font-size: 1.03rem;
-    line-height: 1.75;
+    font-size: clamp(1rem, 0.96rem + 0.18vw, 1.08rem);
+    line-height: 1.76;
+    text-wrap: pretty;
   }
 
   .post-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
+    gap: 8px 10px;
     color: var(--color-muted);
     font-family: var(--font-mono);
-    font-size: 0.84rem;
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meta-sep {
+    opacity: 0.45;
+  }
+
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    margin-left: 4px;
   }
 
   .post-meta a {
     color: var(--color-cyan);
   }
 
+  /* Mobile collapsible TOC for wayfinding on narrow screens */
+  .mobile-toc {
+    display: none;
+    margin-bottom: 28px;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-md);
+    background: var(--surface-card);
+    box-shadow: var(--shadow-glow);
+    backdrop-filter: blur(var(--glass-blur-card)) saturate(160%);
+    -webkit-backdrop-filter: blur(var(--glass-blur-card)) saturate(160%);
+  }
+
+  .mobile-toc summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 16px;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+  }
+
+  .mobile-toc summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .mobile-toc-label {
+    flex-shrink: 0;
+    border: 1px solid color-mix(in srgb, var(--color-cyan) 28%, var(--color-line));
+    border-radius: 999px;
+    padding: 2px 9px;
+    background: color-mix(in srgb, var(--color-cyan) 10%, var(--surface-soft));
+    color: var(--color-cyan);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 650;
+  }
+
+  .mobile-toc-current {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--color-text);
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .mobile-toc-chevron {
+    color: var(--color-subtle);
+    font-size: 1rem;
+    transition: transform 220ms var(--ease-spring);
+  }
+
+  .mobile-toc[open] .mobile-toc-chevron {
+    transform: rotate(180deg);
+  }
+
+  .mobile-toc nav {
+    display: grid;
+    gap: 2px;
+    max-height: 46vh;
+    overflow-y: auto;
+    border-top: 1px solid var(--color-line);
+    padding: 10px 12px 14px;
+  }
+
+  .mobile-toc-link {
+    display: block;
+    border-radius: 10px;
+    padding: 7px 10px;
+    color: var(--color-muted);
+    font-size: 0.84rem;
+    line-height: 1.4;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .mobile-toc-link.depth-3 {
+    padding-left: 24px;
+    font-size: 0.8rem;
+  }
+
+  .mobile-toc-link.is-active,
+  .mobile-toc-link:hover {
+    background: color-mix(in srgb, var(--color-cyan) 10%, var(--surface-soft));
+    color: var(--color-cyan);
+  }
+
   .post-grid {
     display: grid;
     min-width: 0;
-    grid-template-columns: minmax(0, 1fr) minmax(240px, 286px);
-    gap: clamp(28px, 3.6vw, 48px);
+    grid-template-columns: minmax(0, 860px) minmax(260px, 312px);
+    justify-content: space-between;
+    gap: clamp(32px, 4vw, 56px);
     align-items: start;
   }
 
@@ -298,7 +407,7 @@ const relationBadge = (kind: string, similarity?: number) => {
     position: sticky;
     top: 96px;
     display: grid;
-    gap: 14px;
+    gap: 16px;
     max-height: calc(100vh - 112px);
     overflow-y: auto;
     padding-bottom: 24px;
@@ -307,56 +416,96 @@ const relationBadge = (kind: string, similarity?: number) => {
 
   .toc {
     display: grid;
-    max-height: 30vh;
+    max-height: 36vh;
     overflow-y: auto;
     gap: 12px;
     border: 1px solid var(--color-line);
     border-radius: var(--radius-md);
-    padding: 16px;
+    padding: 16px 16px 18px;
     background: var(--surface-card);
+    scrollbar-width: thin;
+  }
+
+  .toc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
 
   .toc strong,
   .local-graph-head strong {
-    color: var(--color-text);
-    font-size: 0.88rem;
+    color: var(--color-text-strong);
+    font-size: 0.86rem;
     font-weight: 700;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
+  }
+
+  .toc-count {
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    padding: 1px 7px;
+    background: var(--surface-soft);
+    color: var(--color-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-variant-numeric: tabular-nums;
   }
 
   .toc nav {
+    position: relative;
     display: grid;
-    gap: 4px;
+    gap: 3px;
     border-left: 1px solid var(--color-line);
   }
 
+  /* Critically damped spring-driven active pill indicator */
+  .toc-indicator {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: -1px;
+    z-index: 0;
+    height: 28px;
+    border-left: 2px solid var(--color-cyan);
+    border-radius: 0 10px 10px 0;
+    background: color-mix(in srgb, var(--color-cyan) 10%, transparent);
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform, height;
+  }
+
   .toc .toc-link {
+    position: relative;
+    z-index: 1;
     display: block;
     width: 100%;
-    border-left: 2px solid transparent;
-    border-radius: 0 8px 8px 0;
-    margin-left: -1px;
-    padding: 5px 10px 5px 12px;
+    border-radius: 0 10px 10px 0;
+    padding: 5.5px 10px 5.5px 13px;
     color: var(--color-muted);
-    font-size: 0.84rem;
+    font-size: 0.83rem;
     line-height: 1.45;
+    transition: color 160ms ease, background-color 160ms ease, transform 180ms var(--ease-spring);
   }
 
   .toc .toc-link:hover {
-    color: var(--color-text);
+    color: var(--color-text-strong);
     background: var(--surface-soft);
   }
 
+  .toc .toc-link:active {
+    transform: scale(0.985);
+    transition-duration: var(--duration-press);
+  }
+
   .toc .toc-link.is-active {
-    border-left-color: var(--color-cyan);
-    background: color-mix(in srgb, var(--color-cyan) 9%, transparent);
     color: var(--color-cyan);
     font-weight: 620;
   }
 
   .toc .depth-3 {
-    padding-left: 22px;
-    font-size: 0.8rem;
+    padding-left: 23px;
+    font-size: 0.79rem;
   }
 
   .local-graph-card {
@@ -416,16 +565,21 @@ const relationBadge = (kind: string, similarity?: number) => {
     justify-content: space-between;
     gap: 8px;
     border-radius: 8px;
-    padding: 4px 6px;
+    padding: 5px 7px;
     color: var(--color-muted);
     font-size: 0.78rem;
-    line-height: 1.4;
-    transition: background-color 150ms ease, color 150ms ease;
+    line-height: 1.42;
+    transition: background-color 150ms ease, color 150ms ease, transform 160ms var(--ease-spring);
   }
 
   .local-graph-links a:hover {
     background: var(--surface-soft);
     color: var(--color-cyan);
+  }
+
+  .local-graph-links a:active {
+    transform: scale(0.985);
+    transition-duration: var(--duration-press);
   }
 
   .local-graph-badge {
@@ -438,18 +592,19 @@ const relationBadge = (kind: string, similarity?: number) => {
     font-family: var(--font-mono);
     font-size: 0.65rem;
     font-style: normal;
+    font-variant-numeric: tabular-nums;
   }
 
   .post-neighbors {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
-    margin-top: 44px;
+    margin-top: 52px;
   }
 
   .post-neighbors a {
     display: grid;
-    gap: 6px;
+    gap: 7px;
     border: 1px solid var(--color-line);
     border-radius: var(--radius-md);
     padding: 18px 20px;
@@ -463,16 +618,33 @@ const relationBadge = (kind: string, similarity?: number) => {
     transform: translateY(-2px);
   }
 
-  .post-neighbors span {
+  .neighbor-dir {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     color: var(--color-subtle);
     font-family: var(--font-mono);
     font-size: 0.75rem;
   }
 
+  .neighbor-dir i {
+    display: inline-block;
+    font-style: normal;
+    transition: transform 220ms var(--ease-spring);
+  }
+
+  .post-neighbors a:first-child:hover .neighbor-dir i {
+    transform: translateX(-3px);
+  }
+
+  .post-neighbors a:last-child:hover .neighbor-dir i {
+    transform: translateX(3px);
+  }
+
   .post-neighbors strong {
-    color: var(--color-text);
+    color: var(--color-text-strong);
     font-weight: 650;
-    line-height: 1.4;
+    line-height: 1.42;
     transition: color 180ms ease;
   }
 
@@ -487,6 +659,10 @@ const relationBadge = (kind: string, similarity?: number) => {
   }
 
   @media (max-width: 980px) {
+    .mobile-toc {
+      display: block;
+    }
+
     .post-grid {
       grid-template-columns: 1fr;
     }
@@ -498,13 +674,25 @@ const relationBadge = (kind: string, similarity?: number) => {
     }
 
     .toc {
-      max-height: none;
+      display: none;
     }
   }
 
   @media (max-width: 620px) {
+    .post-shell {
+      padding: 36px 0 72px;
+    }
+
     .post-neighbors {
       grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-toc-chevron,
+    .neighbor-dir i {
+      transition: none !important;
+      transform: none !important;
     }
   }
 </style>

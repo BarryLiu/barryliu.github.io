@@ -35,32 +35,38 @@ const groups = groupPostsByYear(posts);
 <style>
   .archive {
     display: grid;
-    gap: 48px;
+    gap: 52px;
   }
 
   .archive-year-head {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 16px;
-    margin-bottom: 18px;
+    margin-bottom: 20px;
     padding-bottom: 12px;
     border-bottom: 1px solid var(--color-line);
   }
 
   h2 {
     margin: 0;
-    color: var(--color-text);
-    font-family: var(--font-mono);
-    font-size: 1.75rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    color: var(--color-text-strong);
+    font-family: var(--font-display);
+    font-size: clamp(1.55rem, 2.6vw, 1.9rem);
+    font-weight: 740;
+    letter-spacing: -0.026em;
+    font-variant-numeric: tabular-nums;
   }
 
   .archive-year-head span {
-    color: var(--color-subtle);
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    padding: 3px 11px;
+    background: var(--surface-soft);
+    color: var(--color-muted);
     font-family: var(--font-mono);
-    font-size: 0.82rem;
-    font-weight: 600;
+    font-size: 0.76rem;
+    font-weight: 620;
+    font-variant-numeric: tabular-nums;
   }
 </style>

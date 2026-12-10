@@ -255,6 +255,11 @@ const achievements = [
     transform: translateY(-2px);
   }
 
+  a.profile-entry:active {
+    transform: scale(0.985);
+    transition-duration: var(--duration-press);
+  }
+
   .profile-card small {
     color: var(--color-subtle);
     font-family: var(--font-mono);
@@ -470,22 +475,25 @@ const achievements = [
 
   .stack-item > div {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 10px;
+    gap: 4px 10px;
   }
 
   .stack-item h3 {
     margin: 0;
-    color: var(--color-text);
+    color: var(--color-text-strong);
     font-size: 0.92rem;
     font-weight: 680;
+    white-space: nowrap;
   }
 
   .stack-item small {
     color: var(--color-subtle);
     font-family: var(--font-mono);
     font-size: 0.72rem;
+    white-space: nowrap;
   }
 
   .stack-item p {
@@ -532,6 +540,7 @@ const achievements = [
     font-size: 1.65rem;
     font-weight: 760;
     letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
   }
 
   .achievement-card h2 {

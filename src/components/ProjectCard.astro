@@ -110,16 +110,18 @@ const { project, featured = false, revealDelay = 0 } = Astro.props as Props;
   .status-pill,
   .repo-link {
     display: inline-flex;
+    flex-shrink: 0;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     border: 1px solid var(--color-line);
     border-radius: 999px;
-    padding: 4px 11px;
+    padding: 4px 10px;
     background: var(--surface-soft);
     color: var(--color-muted);
     font-family: var(--font-mono);
     font-size: 0.72rem;
     font-weight: 650;
+    white-space: nowrap;
   }
 
   .status-pill i {
@@ -141,6 +143,12 @@ const { project, featured = false, revealDelay = 0 } = Astro.props as Props;
     background: color-mix(in srgb, var(--color-cyan) 8%, var(--surface-soft));
   }
 
+  .repo-link:active,
+  .proof-item:active {
+    transform: scale(0.96);
+    transition-duration: var(--duration-press);
+  }
+
   .repo-arrow {
     display: inline-block;
     transition: transform 220ms var(--ease-spring);
@@ -153,11 +161,13 @@ const { project, featured = false, revealDelay = 0 } = Astro.props as Props;
 
   h3 {
     margin: 0;
-    color: var(--color-text);
+    color: var(--color-text-strong);
+    font-family: var(--font-display);
     font-size: clamp(1.28rem, 2.2vw, 1.52rem);
     font-weight: 720;
-    letter-spacing: -0.02em;
-    line-height: 1.24;
+    letter-spacing: -0.024em;
+    line-height: 1.22;
+    text-wrap: balance;
   }
 
   p {
@@ -165,6 +175,7 @@ const { project, featured = false, revealDelay = 0 } = Astro.props as Props;
     color: var(--color-muted);
     font-size: 0.93rem;
     line-height: 1.66;
+    text-wrap: pretty;
   }
 
   .featured h3 {

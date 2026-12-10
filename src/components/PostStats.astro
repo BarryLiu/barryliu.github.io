@@ -211,6 +211,11 @@ const { slug, variant = 'compact' } = Astro.props as Props;
     transform: translateY(-1px);
   }
 
+  .stat-button:active {
+    transform: scale(0.95);
+    transition-duration: var(--duration-press);
+  }
+
   .stat-button[data-post-dislike]:hover,
   .stat-button[data-post-dislike][data-active] {
     border-color: color-mix(in srgb, var(--color-magenta) 48%, var(--color-line));

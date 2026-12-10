@@ -1,18 +1,20 @@
 :root {
   color-scheme: dark;
-  --font-sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Consolas, "Liberation Mono", Menlo, monospace;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Inter", "Microsoft YaHei", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", "SFMono-Regular", ui-monospace, Consolas, "Liberation Mono", Menlo, monospace;
 
   /* Editorial Deep-Sea Obsidian & Frosted Glacier palette (restrained, non-neon) */
   --color-bg: #090d14;
   --color-bg-soft: #101622;
   --color-panel: rgb(16 22 34 / 72%);
-  --color-panel-strong: rgb(13 18 28 / 92%);
+  --color-panel-strong: rgb(13 18 28 / 90%);
   --color-line: rgb(226 238 249 / 10%);
   --color-line-strong: rgb(125 211 232 / 28%);
-  --color-text: #edf3f8;
-  --color-muted: #94a3b8;
-  --color-subtle: #68788e;
+  --color-text: #eaf1f8;
+  --color-text-strong: #f7fbff;
+  --color-muted: #98a9be;
+  --color-subtle: #6e7f96;
 
   /* Restrained ocean-glass accents */
   --color-cyan: #56ccf2;
@@ -20,35 +22,46 @@
   --color-lime: #6ee7b7;
   --color-gold: #e8be72;
 
-  /* Radii & Motion */
+  /* Radii & Motion (Apple fluid spring curves + zero-latency press) */
   --radius-sm: 12px;
   --radius-md: 18px;
   --radius-lg: 24px;
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-press: cubic-bezier(0.2, 0, 0, 1);
+  --duration-press: 95ms;
 
-  /* Architectural Glass Elevation (crisp rim + deep soft shadow, no neon haze) */
-  --glass-rim: inset 0 1px 0 rgb(255 255 255 / 7%);
-  --glass-rim-strong: inset 0 1px 0 rgb(255 255 255 / 12%);
+  /* Architectural Glass Elevation (crisp rim + layered ambient shadow, no neon haze) */
+  --glass-blur-card: 20px;
+  --glass-blur-overlay: 26px;
+  --glass-rim: inset 0 1px 0 rgb(255 255 255 / 8%);
+  --glass-rim-strong: inset 0 1px 0 rgb(255 255 255 / 14%);
   --spotlight-color: rgb(125 211 232 / 11%);
-  --shadow-glow: 0 18px 44px rgb(0 0 0 / 32%), var(--glass-rim);
+  --shadow-glow: 0 18px 44px rgb(0 0 0 / 32%), 0 2px 8px rgb(0 0 0 / 16%), var(--glass-rim);
   --shadow-magenta: 0 20px 48px rgb(0 0 0 / 34%), var(--glass-rim);
   --shadow-hover: 0 24px 56px rgb(0 0 0 / 42%), 0 0 0 1px rgb(125 211 232 / 18%), var(--glass-rim-strong);
+  --shadow-floating: 0 22px 54px rgb(0 0 0 / 48%), 0 4px 14px rgb(0 0 0 / 26%), var(--glass-rim-strong);
 
   /* Subtle atmospheric canvas */
   --page-background: linear-gradient(180deg, #090d14 0%, #0b111b 48%, #090d14 100%);
   --page-overlay: linear-gradient(180deg, rgb(9 13 20 / 0%), rgb(9 13 20 / 36%) 65%, #090d14);
-  --page-grid-line: rgb(226 238 249 / 2.6%);
+  --page-grid-line: rgb(226 238 249 / 2.4%);
   --page-cyan-glow: rgb(86 204 242 / 7%);
   --page-magenta-glow: rgb(148 163 184 / 4.5%);
   --page-lime-glow: rgb(110 231 183 / 3%);
 
-  /* Glass Surfaces */
+  /* Glass Surfaces & Editorial Content Materials */
   --control-background: rgb(255 255 255 / 4.5%);
-  --surface-card: rgb(16 22 34 / 64%);
-  --surface-card-hover: rgb(20 28 43 / 78%);
-  --surface-soft: rgb(255 255 255 / 3.5%);
-  --surface-strong: rgb(12 17 26 / 94%);
+  --surface-card: rgb(16 22 34 / 66%);
+  --surface-card-hover: rgb(20 28 43 / 80%);
+  --surface-soft: rgb(255 255 255 / 3.8%);
+  --surface-strong: rgb(12 17 26 / 92%);
+  --surface-callout: linear-gradient(155deg, rgb(22 33 50 / 72%), rgb(14 21 34 / 64%));
+  --surface-table-head: rgb(22 32 48 / 82%);
+  --surface-table-row-hover: rgb(86 204 242 / 5.5%);
+  --surface-code-chrome: rgb(18 25 38 / 92%);
+  --surface-code-bg: #0c121d;
+  --surface-inline-code: rgb(226 238 249 / 7.5%);
   --surface-overlay:
     radial-gradient(circle at 22% 0%, rgb(86 204 242 / 9%), transparent 36rem),
     radial-gradient(circle at 82% 10%, rgb(148 163 184 / 6%), transparent 32rem),
@@ -61,8 +74,8 @@
   /* Header & Hero */
   --nav-background: #0d121c;
   --nav-background-compact: #101622;
-  --nav-shadow: 0 18px 46px rgb(0 0 0 / 38%), inset 0 1px 0 rgb(255 255 255 / 7%);
-  --nav-item-shadow: 0 8px 22px rgb(0 0 0 / 26%), inset 0 1px 0 rgb(255 255 255 / 9%);
+  --nav-shadow: 0 18px 46px rgb(0 0 0 / 38%), inset 0 1px 0 rgb(255 255 255 / 8%);
+  --nav-item-shadow: 0 8px 22px rgb(0 0 0 / 26%), inset 0 1px 0 rgb(255 255 255 / 10%);
   --hero-background:
     radial-gradient(circle at 0% 0%, rgb(86 204 242 / 8%), transparent 46%),
     linear-gradient(160deg, rgb(22 30 45 / 78%) 0%, rgb(13 18 28 / 84%) 100%);
@@ -78,38 +91,46 @@
   color-scheme: light;
   --color-bg: #f6f9fc;
   --color-bg-soft: #eef4f8;
-  --color-panel: rgb(255 255 255 / 80%);
-  --color-panel-strong: rgb(255 255 255 / 95%);
-  --color-line: rgb(15 35 54 / 9%);
+  --color-panel: rgb(255 255 255 / 82%);
+  --color-panel-strong: rgb(255 255 255 / 94%);
+  --color-line: rgb(15 35 54 / 9.5%);
   --color-line-strong: rgb(8 128 158 / 28%);
-  --color-text: #0f2233;
+  --color-text: #15283a;
+  --color-text-strong: #091826;
   --color-muted: #4b6275;
-  --color-subtle: #6e8395;
+  --color-subtle: #667c8e;
 
   --color-cyan: #087f9c;
   --color-magenta: #924b82;
   --color-lime: #0f7a5c;
   --color-gold: #9a6510;
 
-  --glass-rim: inset 0 1px 0 rgb(255 255 255 / 86%);
+  --glass-rim: inset 0 1px 0 rgb(255 255 255 / 90%);
   --glass-rim-strong: inset 0 1px 0 rgb(255 255 255 / 100%);
   --spotlight-color: rgb(8 127 156 / 8%);
-  --shadow-glow: 0 14px 36px rgb(15 41 64 / 7%), var(--glass-rim);
+  --shadow-glow: 0 14px 36px rgb(15 41 64 / 7%), 0 2px 6px rgb(15 41 64 / 4%), var(--glass-rim);
   --shadow-magenta: 0 14px 38px rgb(15 41 64 / 7%), var(--glass-rim);
   --shadow-hover: 0 20px 46px rgb(15 41 64 / 12%), 0 0 0 1px rgb(8 127 156 / 18%), var(--glass-rim-strong);
+  --shadow-floating: 0 18px 44px rgb(15 41 64 / 16%), 0 4px 12px rgb(15 41 64 / 8%), var(--glass-rim-strong);
 
   --page-background: linear-gradient(180deg, #f8fbfd 0%, #f1f6fa 52%, #f7fafc 100%);
   --page-overlay: linear-gradient(180deg, rgb(255 255 255 / 0%), rgb(241 246 250 / 28%) 70%, #f7fafc);
-  --page-grid-line: rgb(15 35 54 / 3.5%);
+  --page-grid-line: rgb(15 35 54 / 3.2%);
   --page-cyan-glow: rgb(56 189 218 / 8%);
   --page-magenta-glow: rgb(148 163 184 / 6%);
   --page-lime-glow: rgb(16 185 129 / 4%);
 
-  --control-background: rgb(255 255 255 / 74%);
-  --surface-card: rgb(255 255 255 / 78%);
-  --surface-card-hover: rgb(255 255 255 / 92%);
-  --surface-soft: rgb(241 246 250 / 82%);
-  --surface-strong: rgb(255 255 255 / 96%);
+  --control-background: rgb(255 255 255 / 76%);
+  --surface-card: rgb(255 255 255 / 80%);
+  --surface-card-hover: rgb(255 255 255 / 94%);
+  --surface-soft: rgb(241 246 250 / 84%);
+  --surface-strong: rgb(255 255 255 / 95%);
+  --surface-callout: linear-gradient(155deg, rgb(255 255 255 / 90%), rgb(238 247 251 / 82%));
+  --surface-table-head: rgb(238 245 250 / 92%);
+  --surface-table-row-hover: rgb(8 127 156 / 5%);
+  --surface-code-chrome: #161e2c;
+  --surface-code-bg: #0f1623;
+  --surface-inline-code: rgb(15 35 54 / 6%);
   --surface-overlay:
     radial-gradient(circle at 20% 0%, rgb(8 127 156 / 8%), transparent 34rem),
     radial-gradient(circle at 88% 12%, rgb(148 163 184 / 8%), transparent 32rem),
@@ -121,8 +142,8 @@
 
   --nav-background: #f9fcfe;
   --nav-background-compact: #ffffff;
-  --nav-shadow: 0 14px 36px rgb(15 41 64 / 9%), inset 0 1px 0 rgb(255 255 255 / 90%);
-  --nav-item-shadow: 0 8px 20px rgb(15 41 64 / 9%), inset 0 1px 0 rgb(255 255 255 / 90%);
+  --nav-shadow: 0 14px 36px rgb(15 41 64 / 9%), inset 0 1px 0 rgb(255 255 255 / 92%);
+  --nav-item-shadow: 0 8px 20px rgb(15 41 64 / 9%), inset 0 1px 0 rgb(255 255 255 / 92%);
   --hero-background:
     radial-gradient(circle at 6% 4%, rgb(56 189 218 / 9%), transparent 34rem),
     linear-gradient(155deg, rgb(255 255 255 / 92%), rgb(244 249 252 / 86%));
@@ -131,4 +152,60 @@
   --button-primary-hover: linear-gradient(180deg, #16334c 0%, #0f2437 100%);
   --button-primary-fg: #f6fbff;
   --button-primary-shadow: 0 10px 24px rgb(15 35 54 / 20%), inset 0 1px 0 rgb(255 255 255 / 14%);
+}
+
+/* Apple Accessibility Triad: Reduced Transparency */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-blur-card: 0px;
+    --glass-blur-overlay: 0px;
+    --color-panel: #101724;
+    --color-panel-strong: #0d131e;
+    --surface-card: #111826;
+    --surface-card-hover: #161f30;
+    --surface-soft: #141c2b;
+    --surface-strong: #0d131e;
+    --surface-callout: #131c2c;
+    --surface-table-head: #162033;
+    --surface-overlay: rgb(5 8 14 / 92%);
+    --control-background: #141c2b;
+  }
+
+  :root[data-color-theme='light'] {
+    --color-panel: #ffffff;
+    --color-panel-strong: #ffffff;
+    --surface-card: #ffffff;
+    --surface-card-hover: #f7fafd;
+    --surface-soft: #f0f5f9;
+    --surface-strong: #ffffff;
+    --surface-callout: #f2f8fb;
+    --surface-table-head: #ebf3f8;
+    --surface-overlay: rgb(15 29 44 / 72%);
+    --control-background: #ffffff;
+  }
+}
+
+/* Apple Accessibility Triad: Increased Contrast */
+@media (prefers-contrast: more) {
+  :root {
+    --color-line: rgb(226 238 249 / 28%);
+    --color-line-strong: rgb(125 211 232 / 64%);
+    --color-text: #f7fbff;
+    --color-text-strong: #ffffff;
+    --color-muted: #c2d1e2;
+    --color-subtle: #9cb0c7;
+    --surface-card: #101724;
+    --surface-strong: #0b1019;
+  }
+
+  :root[data-color-theme='light'] {
+    --color-line: rgb(15 35 54 / 26%);
+    --color-line-strong: rgb(8 128 158 / 60%);
+    --color-text: #0a1926;
+    --color-text-strong: #000000;
+    --color-muted: #2c4356;
+    --color-subtle: #3d566b;
+    --surface-card: #ffffff;
+    --surface-strong: #ffffff;
+  }
 }

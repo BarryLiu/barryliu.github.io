@@ -52,9 +52,23 @@ const { compact = false } = Astro.props;
       });
     };
 
+    let transitionTimer = 0;
+
     const applyTheme = (mode, persist = true) => {
       const nextMode = modes.includes(mode) ? mode : (media.matches ? 'dark' : 'light');
       const theme = nextMode;
+      const shouldEase =
+        persist &&
+        document.documentElement.dataset.colorTheme &&
+        document.documentElement.dataset.colorTheme !== theme &&
+        !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (shouldEase) {
+        document.documentElement.dataset.themeTransitioning = 'true';
+        window.clearTimeout(transitionTimer);
+        transitionTimer = window.setTimeout(() => {
+          delete document.documentElement.dataset.themeTransitioning;
+        }, 320);
+      }
       document.documentElement.dataset.themeMode = nextMode;
       document.documentElement.dataset.colorTheme = theme;
       document.documentElement.dataset.theme = theme;
@@ -113,6 +127,11 @@ const { compact = false } = Astro.props;
     border-color: var(--color-line-strong);
     color: var(--color-text);
     box-shadow: var(--nav-item-shadow);
+  }
+
+  .theme-toggle:active {
+    transform: scale(0.94);
+    transition: transform var(--duration-press) var(--ease-press);
   }
 
   .theme-icon {

@@ -179,6 +179,17 @@
     cursor: pointer;
     font: inherit;
     font-size: 0.78rem;
+    transition: transform 200ms var(--ease-spring), border-color 160ms ease, background-color 160ms ease;
+  }
+
+  .mermaid-source [data-mermaid-copy]:hover {
+    border-color: var(--color-cyan);
+    background: color-mix(in srgb, var(--color-cyan) 10%, var(--control-background));
+  }
+
+  .mermaid-source [data-mermaid-copy]:active {
+    transform: scale(0.94);
+    transition-duration: var(--duration-press);
   }
 
   .prose .mermaid-source pre {

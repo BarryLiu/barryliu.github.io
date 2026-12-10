@@ -29,6 +29,7 @@ const knowledgePosts = posts.filter((post) =>
         </p>
         <div class="knowledge-toolbar">
           <div class="view-switcher" role="tablist" aria-label="视图切换" data-knowledge-tabs>
+            <span class="view-switcher-thumb" data-switcher-thumb aria-hidden="true"></span>
             <button
               type="button"
               role="tab"
@@ -82,55 +83,113 @@ const knowledgePosts = posts.filter((post) =>
   </section>
 </BaseLayout>
 
-<script is:inline>
-  (() => {
-    const initKnowledgeSwitcher = () => {
-      const root = document.querySelector('[data-knowledge-page]');
-      if (!(root instanceof HTMLElement) || root.dataset.switcherReady === 'true') return;
-      root.dataset.switcherReady = 'true';
+<script>
+  import { prefersReducedMotion, stepSpring, type SpringState } from '../utils/spring';
 
-      const tabs = Array.from(root.querySelectorAll('[data-knowledge-tab]'));
-      const panels = Array.from(root.querySelectorAll('[data-knowledge-panel]'));
+  const initKnowledgeSwitcher = () => {
+    const root = document.querySelector('[data-knowledge-page]');
+    if (!(root instanceof HTMLElement) || root.dataset.switcherReady === 'true') return;
+    root.dataset.switcherReady = 'true';
 
-      const applyView = (view, syncUrl = true) => {
-        const nextView = view === 'list' ? 'list' : 'graph';
-        tabs.forEach((tab) => {
-          const active = tab.getAttribute('data-knowledge-tab') === nextView;
-          tab.classList.toggle('is-active', active);
-          tab.setAttribute('aria-selected', String(active));
-        });
-        panels.forEach((panel) => {
-          const active = panel.getAttribute('data-knowledge-panel') === nextView;
-          if (panel instanceof HTMLElement) {
-            panel.hidden = !active;
-          }
-        });
-        if (syncUrl) {
-          const url = new URL(window.location.href);
-          if (nextView === 'list') url.searchParams.set('view', 'list');
-          else url.searchParams.delete('view');
-          window.history.replaceState({}, '', url);
-        }
-      };
+    const tabsRoot = root.querySelector<HTMLElement>('[data-knowledge-tabs]');
+    const thumb = root.querySelector<HTMLElement>('[data-switcher-thumb]');
+    const tabs = Array.from(root.querySelectorAll<HTMLElement>('[data-knowledge-tab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-knowledge-panel]'));
 
-      const params = new URLSearchParams(window.location.search);
-      applyView(params.get('view') === 'list' ? 'list' : 'graph', false);
+    const thumbX: SpringState = { value: 0, velocity: 0, target: 0 };
+    const thumbW: SpringState = { value: 0, velocity: 0, target: 0 };
+    let thumbReady = false;
+    let rafId = 0;
+    let lastTs = 0;
 
-      tabs.forEach((tab) => {
-        tab.addEventListener('click', () => {
-          const view = tab.getAttribute('data-knowledge-tab');
-          applyView(view === 'list' ? 'list' : 'graph', true);
-        });
-      });
+    const applyThumb = () => {
+      if (!thumb) return;
+      thumb.style.transform = `translate3d(${thumbX.value.toFixed(2)}px, 0, 0)`;
+      thumb.style.width = `${Math.max(0, thumbW.value).toFixed(2)}px`;
+      thumb.style.opacity = '1';
     };
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initKnowledgeSwitcher, { once: true });
-    } else {
-      initKnowledgeSwitcher();
-    }
-    document.addEventListener('astro:page-load', initKnowledgeSwitcher);
-  })();
+    const tickThumb = (now: number) => {
+      rafId = 0;
+      const dt = lastTs ? (now - lastTs) / 1000 : 1 / 60;
+      lastTs = now;
+      const doneX = stepSpring(thumbX, dt, { dampingRatio: 1.0, response: 0.28, restDelta: 0.15 });
+      const doneW = stepSpring(thumbW, dt, { dampingRatio: 1.0, response: 0.28, restDelta: 0.15 });
+      applyThumb();
+      if (!doneX || !doneW) {
+        rafId = requestAnimationFrame(tickThumb);
+      } else {
+        lastTs = 0;
+      }
+    };
+
+    const syncThumb = (tab: HTMLElement | undefined, immediate = false) => {
+      if (!tab || !thumb || !tabsRoot) return;
+      const targetX = tab.offsetLeft;
+      const targetW = tab.offsetWidth;
+      if (!thumbReady || immediate || prefersReducedMotion()) {
+        thumbX.value = thumbX.target = targetX;
+        thumbX.velocity = 0;
+        thumbW.value = thumbW.target = targetW;
+        thumbW.velocity = 0;
+        thumbReady = true;
+        applyThumb();
+        return;
+      }
+      thumbX.target = targetX;
+      thumbW.target = targetW;
+      if (!rafId) {
+        lastTs = performance.now();
+        rafId = requestAnimationFrame(tickThumb);
+      }
+    };
+
+    const applyView = (view: 'graph' | 'list', syncUrl = true, immediate = false) => {
+      const nextView = view === 'list' ? 'list' : 'graph';
+      let activeTab: HTMLElement | undefined;
+      tabs.forEach((tab) => {
+        const active = tab.getAttribute('data-knowledge-tab') === nextView;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', String(active));
+        if (active) activeTab = tab;
+      });
+      panels.forEach((panel) => {
+        const active = panel.getAttribute('data-knowledge-panel') === nextView;
+        panel.hidden = !active;
+      });
+      syncThumb(activeTab, immediate);
+      if (syncUrl) {
+        const url = new URL(window.location.href);
+        if (nextView === 'list') url.searchParams.set('view', 'list');
+        else url.searchParams.delete('view');
+        window.history.replaceState({}, '', url);
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    applyView(params.get('view') === 'list' ? 'list' : 'graph', false, true);
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const view = tab.getAttribute('data-knowledge-tab');
+        applyView(view === 'list' ? 'list' : 'graph', true, false);
+      });
+    });
+
+    const resync = () => {
+      const current = tabs.find((tab) => tab.classList.contains('is-active'));
+      syncThumb(current, true);
+    };
+    window.addEventListener('resize', resync, { passive: true });
+    window.addEventListener('flying-fish:lang', () => requestAnimationFrame(resync));
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initKnowledgeSwitcher, { once: true });
+  } else {
+    initKnowledgeSwitcher();
+  }
+  document.addEventListener('astro:page-load', initKnowledgeSwitcher);
 </script>
 
 <style>
@@ -158,6 +217,7 @@ const knowledgePosts = posts.filter((post) =>
   }
 
   .view-switcher {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -165,9 +225,29 @@ const knowledgePosts = posts.filter((post) =>
     border-radius: 999px;
     padding: 4px;
     background: var(--surface-card);
+    box-shadow: var(--glass-rim);
+    backdrop-filter: blur(var(--glass-blur-card)) saturate(160%);
+    -webkit-backdrop-filter: blur(var(--glass-blur-card)) saturate(160%);
+  }
+
+  .view-switcher-thumb {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    left: 0;
+    z-index: 0;
+    border: 1px solid color-mix(in srgb, var(--color-cyan) 34%, var(--color-line));
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-cyan) 14%, var(--surface-soft));
+    box-shadow: var(--nav-item-shadow);
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform, width;
   }
 
   .view-tab {
+    position: relative;
+    z-index: 1;
     border: 1px solid transparent;
     border-radius: 999px;
     padding: 7px 16px;
@@ -175,20 +255,22 @@ const knowledgePosts = posts.filter((post) =>
     color: var(--color-muted);
     font: inherit;
     font-size: 0.84rem;
-    font-weight: 650;
+    font-weight: 640;
     cursor: pointer;
-    transition: all 180ms ease;
+    transition: color 180ms ease, transform 180ms var(--ease-spring);
   }
 
   .view-tab:hover {
-    color: var(--color-text);
+    color: var(--color-text-strong);
+  }
+
+  .view-tab:active {
+    transform: scale(0.96);
+    transition-duration: var(--duration-press);
   }
 
   .view-tab.is-active {
-    border-color: color-mix(in srgb, var(--color-cyan) 36%, var(--color-line));
-    background: color-mix(in srgb, var(--color-cyan) 14%, var(--surface-soft));
     color: var(--color-cyan);
-    box-shadow: var(--nav-item-shadow);
   }
 
   .fullscreen-link {
@@ -202,13 +284,20 @@ const knowledgePosts = posts.filter((post) =>
     color: var(--color-text);
     font-size: 0.82rem;
     font-weight: 640;
-    transition: border-color 180ms ease, color 180ms ease, transform 180ms ease;
+    box-shadow: var(--glass-rim);
+    transition: border-color 180ms ease, color 180ms ease, transform 200ms var(--ease-spring), box-shadow 200ms ease;
   }
 
   .fullscreen-link:hover {
     border-color: var(--color-cyan);
     color: var(--color-cyan);
-    transform: translateY(-1px);
+    box-shadow: var(--nav-item-shadow);
+    transform: translateY(-1.5px);
+  }
+
+  .fullscreen-link:active {
+    transform: scale(0.965);
+    transition-duration: var(--duration-press);
   }
 
   .knowledge-graph-panel {
@@ -228,11 +317,15 @@ const knowledgePosts = posts.filter((post) =>
     gap: 10px 18px;
     border: 1px solid var(--color-line);
     border-radius: var(--radius-md);
-    padding: 11px 16px;
+    padding: 12px 18px;
     background: var(--surface-card);
+    box-shadow: var(--shadow-glow);
+    backdrop-filter: blur(var(--glass-blur-card)) saturate(155%);
+    -webkit-backdrop-filter: blur(var(--glass-blur-card)) saturate(155%);
     color: var(--color-muted);
     font-family: var(--font-mono);
     font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
   }
 
   .graph-summary-strip strong {
@@ -256,6 +349,14 @@ const knowledgePosts = posts.filter((post) =>
     gap: 28px;
     border-radius: var(--radius-md);
     padding: 22px;
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .view-switcher,
+    .graph-summary-strip {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
   }
 
   @media (max-width: 920px) {

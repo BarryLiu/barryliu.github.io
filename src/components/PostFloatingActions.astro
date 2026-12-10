@@ -240,9 +240,9 @@ const { postSlug, commentsEnabled = false, githubOAuthEnabled = false } = Astro.
     border-radius: 14px;
     background: var(--surface-strong);
     color: var(--color-muted);
-    box-shadow: var(--shadow-glow);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    box-shadow: var(--shadow-floating);
+    backdrop-filter: blur(var(--glass-blur-overlay)) saturate(175%);
+    -webkit-backdrop-filter: blur(var(--glass-blur-overlay)) saturate(175%);
     transition:
       opacity 220ms ease,
       border-color 180ms ease,
@@ -266,6 +266,11 @@ const { postSlug, commentsEnabled = false, githubOAuthEnabled = false } = Astro.
     box-shadow: var(--shadow-hover);
   }
 
+  .action-button:active {
+    transform: scale(0.92);
+    transition: transform var(--duration-press) var(--ease-press);
+  }
+
   .favorite-button[data-active] {
     border-color: color-mix(in srgb, var(--color-cyan) 60%, var(--color-line));
     color: var(--color-cyan);
@@ -284,15 +289,50 @@ const { postSlug, commentsEnabled = false, githubOAuthEnabled = false } = Astro.
     bottom: 4px;
     width: max-content;
     max-width: min(280px, calc(100vw - 40px));
-    border: 1px solid rgb(185 255 74 / 30%);
+    border: 1px solid color-mix(in srgb, var(--color-lime) 38%, var(--color-line));
     border-radius: var(--radius-sm);
-    padding: 8px 10px;
+    padding: 8px 12px;
     background: var(--surface-strong);
-    color: var(--color-text);
+    color: var(--color-text-strong);
     font-size: 0.78rem;
-    font-weight: 800;
+    font-weight: 700;
     line-height: 1.4;
-    box-shadow: 0 14px 32px rgb(0 0 0 / 36%);
+    box-shadow: var(--shadow-floating);
+    backdrop-filter: blur(var(--glass-blur-overlay)) saturate(175%);
+    -webkit-backdrop-filter: blur(var(--glass-blur-overlay)) saturate(175%);
+    transform-origin: right bottom;
+    animation: toast-materialize 220ms var(--ease-out-expo) both;
+  }
+
+  @keyframes toast-materialize {
+    from {
+      opacity: 0;
+      filter: blur(4px);
+      transform: translateX(6px) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      filter: blur(0);
+      transform: translateX(0) scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .action-status {
+      animation: none;
+    }
+
+    .action-button:active {
+      transform: none !important;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .action-button,
+    .action-status {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
   }
 
   .action-status[hidden] {

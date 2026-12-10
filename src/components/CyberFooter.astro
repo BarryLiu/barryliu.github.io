@@ -22,7 +22,15 @@ import { site } from '../data/site';
     border-top: 1px solid var(--color-line);
     padding: 36px 0;
     background: color-mix(in srgb, var(--color-bg) 76%, transparent);
-    backdrop-filter: blur(12px);
+    backdrop-filter: blur(var(--glass-blur-card)) saturate(150%);
+    -webkit-backdrop-filter: blur(var(--glass-blur-card)) saturate(150%);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .footer {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
   }
 
   .footer-inner {
