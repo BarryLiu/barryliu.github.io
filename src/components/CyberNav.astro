@@ -11,7 +11,7 @@ const currentPath = Astro.url.pathname;
 const isCurrentNavItem = (href: string) => href === '/' ? currentPath === '/' : currentPath.startsWith(href);
 ---
 
-<header class="site-header" data-nav-shell data-compact="false">
+<header class="site-header" data-nav-shell data-compact="false" transition:persist="site-header" transition:name="site-header" transition:animate="none">
   <nav class="nav nav-panel container" aria-label="主导航" data-i18n-aria-label-zh="主导航" data-i18n-aria-label-en="Primary navigation">
     <CyberLogo />
     <div class="desktop-links" data-nav-links>
@@ -32,7 +32,7 @@ const isCurrentNavItem = (href: string) => href === '/' ? currentPath === '/' : 
       <GlobalSearch />
       <ThemeToggle />
       <LanguageToggle />
-      <Link class="icon-link rss-link" href="/rss.xml" aria-label="RSS 订阅" data-i18n-aria-label-zh="RSS 订阅" data-i18n-aria-label-en="RSS feed">
+      <Link class="icon-link rss-link" href="/rss.xml" data-astro-reload aria-label="RSS 订阅" data-i18n-aria-label-zh="RSS 订阅" data-i18n-aria-label-en="RSS feed">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M5 4.5C13 4.5 19.5 11 19.5 19h-3C16.5 12.66 11.34 7.5 5 7.5v-3Zm0 5.5a9 9 0 0 1 9 9h-3a6 6 0 0 0-6-6v-3Zm2.25 5.5a2.25 2.25 0 1 1 0 4.5a2.25 2.25 0 0 1 0-4.5Z" />
         </svg>
@@ -54,7 +54,7 @@ const isCurrentNavItem = (href: string) => href === '/' ? currentPath === '/' : 
       <div class="mobile-panel">
         {site.nav.map((item) => <Link href={item.href} data-i18n-zh={item.label} data-i18n-en={item.labelEn}>{item.label}</Link>)}
         <Link href="/archive/" data-search-open data-i18n-zh="全局搜索" data-i18n-en="Global search">全局搜索</Link>
-        <Link href="/rss.xml" data-i18n-zh="RSS 订阅" data-i18n-en="RSS">RSS 订阅</Link>
+        <Link href="/rss.xml" data-astro-reload data-i18n-zh="RSS 订阅" data-i18n-en="RSS">RSS 订阅</Link>
         <LanguageToggle compact />
         <ThemeToggle compact />
         <Link href={site.github}>GitHub</Link>
@@ -152,10 +152,7 @@ const isCurrentNavItem = (href: string) => href === '/' ? currentPath === '/' : 
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
     opacity: var(--nav-highlight-opacity);
     transform: translateX(var(--nav-highlight-x));
-  }
-
-  .desktop-links[data-highlight-animated='true'] .nav-highlight {
-    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), width 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
+    pointer-events: none;
   }
 
   .desktop-links a {
@@ -168,17 +165,20 @@ const isCurrentNavItem = (href: string) => href === '/' ? currentPath === '/' : 
     font-size: 0.9rem;
     font-weight: 600;
     white-space: nowrap;
-    transition: color 160ms ease;
+    transition: color 140ms ease, background-color 140ms ease;
   }
 
-  .desktop-links a:hover,
-  .desktop-links a:focus-visible {
+  .desktop-links a:hover {
     color: var(--color-text);
+  }
+
+  .desktop-links a:not([aria-current='page']):hover {
+    background: color-mix(in srgb, var(--color-cyan) 6%, transparent);
   }
 
   .desktop-links a[aria-current='page'] {
     color: var(--color-text);
-    font-weight: 650;
+    font-weight: 600;
   }
 
   /* Frame-0 SSR active pill before JS highlight mounts so page navigation never flashes */
@@ -186,6 +186,10 @@ const isCurrentNavItem = (href: string) => href === '/' ? currentPath === '/' : 
     border-color: color-mix(in srgb, var(--color-cyan) 18%, var(--color-line));
     background: color-mix(in srgb, var(--color-cyan) 10%, var(--surface-soft));
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
+  }
+
+  .desktop-links a:focus:not(:focus-visible) {
+    outline: none;
   }
 
   .desktop-links a:focus-visible,
@@ -485,14 +489,61 @@ const isCurrentNavItem = (href: string) => href === '/' ? currentPath === '/' : 
 </style>
 
 <script>
+  const isCurrentPath = (href: string, pathname: string) => {
+    const normalizedPath = pathname.endsWith('/') || pathname === '/' ? pathname : `${pathname}/`;
+    if (href === '/') return normalizedPath === '/';
+    return normalizedPath.startsWith(href);
+  };
+
+  const syncCyberNavRoute = (shell: HTMLElement) => {
+    const links = shell.querySelector('[data-nav-links]');
+    const highlight = shell.querySelector('[data-nav-highlight]');
+    const navLinks = links ? Array.from(links.querySelectorAll<HTMLElement>('[data-nav-link]')) : [];
+    const currentPath = window.location.pathname;
+
+    let activeLink: HTMLElement | null = null;
+    navLinks.forEach((link) => {
+      const href = link.getAttribute('href') || '';
+      const active = isCurrentPath(href, currentPath);
+      if (active) {
+        link.setAttribute('aria-current', 'page');
+        activeLink = link;
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+
+    const mobileMenu = shell.querySelector<HTMLDetailsElement>('.mobile-menu');
+    if (mobileMenu) mobileMenu.open = false;
+
+    const isCompact = shell.dataset.compact === 'true';
+    shell.dataset.compact = String(isCompact ? window.scrollY > 24 : window.scrollY > 72);
+
+    if (links instanceof HTMLElement && highlight instanceof HTMLElement) {
+      if (activeLink) {
+        const linksRect = links.getBoundingClientRect();
+        const linkRect = activeLink.getBoundingClientRect();
+        links.style.setProperty('--nav-highlight-x', `${linkRect.left - linksRect.left}px`);
+        links.style.setProperty('--nav-highlight-width', `${linkRect.width}px`);
+        links.style.setProperty('--nav-highlight-opacity', '1');
+      } else {
+        links.style.setProperty('--nav-highlight-opacity', '0');
+      }
+    }
+  };
+
   const setupCyberNav = () => {
     document.querySelectorAll('[data-nav-shell]').forEach((shell) => {
-      if (!(shell instanceof HTMLElement) || shell.dataset.navReady === 'true') return;
+      if (!(shell instanceof HTMLElement)) return;
+      if (shell.dataset.navReady === 'true') {
+        syncCyberNavRoute(shell);
+        return;
+      }
       shell.dataset.navReady = 'true';
 
       const links = shell.querySelector('[data-nav-links]');
       const highlight = shell.querySelector('[data-nav-highlight]');
-      const navLinks = links ? Array.from(links.querySelectorAll('[data-nav-link]')) : [];
+      const navLinks = links ? Array.from(links.querySelectorAll<HTMLElement>('[data-nav-link]')) : [];
       let scrollFrame = 0;
       let resizeFrame = 0;
 
@@ -507,7 +558,7 @@ const isCurrentNavItem = (href: string) => href === '/' ? currentPath === '/' : 
         scrollFrame = requestAnimationFrame(updateCompactState);
       };
 
-      const showHighlight = (link) => {
+      const showHighlight = (link: Element) => {
         if (!(links instanceof HTMLElement) || !(highlight instanceof HTMLElement) || !(link instanceof HTMLElement)) return;
         const linksRect = links.getBoundingClientRect();
         const linkRect = link.getBoundingClientRect();
@@ -524,12 +575,15 @@ const isCurrentNavItem = (href: string) => href === '/' ? currentPath === '/' : 
       };
 
       navLinks.forEach((link) => {
-        link.addEventListener('pointerenter', () => showHighlight(link));
-        link.addEventListener('focus', () => showHighlight(link));
-      });
-      links?.addEventListener('pointerleave', restoreHighlight);
-      links?.addEventListener('focusout', (event) => {
-        if (!(event.relatedTarget instanceof Node) || !links.contains(event.relatedTarget)) restoreHighlight();
+        link.addEventListener('click', (event) => {
+          navLinks.forEach((item) => {
+            if (item === link) item.setAttribute('aria-current', 'page');
+            else item.removeAttribute('aria-current');
+          });
+          showHighlight(link);
+          // Avoid leaving a keyboard focus ring stuck after a mouse/touch click across persisted navigations
+          if (event.detail > 0) link.blur();
+        });
       });
 
       const requestHighlightUpdate = () => {
@@ -545,16 +599,12 @@ const isCurrentNavItem = (href: string) => href === '/' ? currentPath === '/' : 
         observer.observe(links, { childList: true, characterData: true, subtree: true });
       }
 
-      updateCompactState();
-      restoreHighlight();
+      syncCyberNavRoute(shell);
       if (links instanceof HTMLElement) {
         links.dataset.highlightReady = 'true';
       }
       requestAnimationFrame(() => {
         shell.dataset.navAnimated = 'true';
-        if (links instanceof HTMLElement) {
-          links.dataset.highlightAnimated = 'true';
-        }
       });
       window.addEventListener('scroll', requestCompactUpdate, { passive: true });
       window.addEventListener('resize', requestHighlightUpdate, { passive: true });

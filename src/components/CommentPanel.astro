@@ -46,37 +46,50 @@ const commentsEnabled =
 </Card>
 
 <script is:inline>
-  // 恢复滚动位置（Giscus 登录授权后会刷新页面）
-  if ('scrollRestoration' in history) {
-    history.scrollRestoration = 'manual';
-  }
-  const savedScroll = sessionStorage.getItem('giscus-scroll');
-  if (savedScroll !== null) {
-    sessionStorage.removeItem('giscus-scroll');
-    setTimeout(() => window.scrollTo(0, parseInt(savedScroll, 10)), 100);
-  }
-  window.addEventListener('beforeunload', () => {
-    sessionStorage.setItem('giscus-scroll', String(window.scrollY));
-  });
+  (() => {
+    // 恢复滚动位置（Giscus 登录授权后会刷新页面）
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+    const savedScroll = sessionStorage.getItem('giscus-scroll');
+    if (savedScroll !== null) {
+      sessionStorage.removeItem('giscus-scroll');
+      setTimeout(() => window.scrollTo(0, parseInt(savedScroll, 10)), 100);
+    }
+    if (!window.__flyingFishGiscusScrollBound) {
+      window.__flyingFishGiscusScrollBound = true;
+      window.addEventListener('beforeunload', () => {
+        sessionStorage.setItem('giscus-scroll', String(window.scrollY));
+      });
+    }
+  })();
 </script>
 
 <script is:inline>
-  const syncGiscusTheme = (colorTheme = document.documentElement.dataset.colorTheme) => {
-    const theme = colorTheme === 'light' ? 'light' : 'transparent_dark';
-    const frame = document.querySelector('iframe.giscus-frame');
-    frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme } } }, 'https://giscus.app');
-  };
+  (() => {
+    const syncGiscusTheme = (colorTheme = document.documentElement.dataset.colorTheme) => {
+      const theme = colorTheme === 'light' ? 'light' : 'transparent_dark';
+      const frame = document.querySelector('iframe.giscus-frame');
+      frame?.contentWindow?.postMessage({ giscus: { setConfig: { theme } } }, 'https://giscus.app');
+    };
 
-  window.addEventListener('flying-fish:theme', (event) => {
-    syncGiscusTheme(event.detail?.theme);
-  });
+    if (!window.__flyingFishGiscusThemeBound) {
+      window.__flyingFishGiscusThemeBound = true;
+      window.addEventListener('flying-fish:theme', (event) => {
+        syncGiscusTheme(event.detail?.theme);
+      });
+    }
 
-  const giscusObserver = new MutationObserver(() => {
-    if (!document.querySelector('iframe.giscus-frame')) return;
-    syncGiscusTheme();
-    giscusObserver.disconnect();
-  });
-  giscusObserver.observe(document.querySelector('[data-giscus-comments]'), { childList: true, subtree: true });
+    const host = document.querySelector('[data-giscus-comments]');
+    if (!host) return;
+    const giscusObserver = new MutationObserver(() => {
+      if (!document.querySelector('iframe.giscus-frame')) return;
+      syncGiscusTheme();
+      giscusObserver.disconnect();
+    });
+    giscusObserver.observe(host, { childList: true, subtree: true });
+    document.addEventListener('astro:before-swap', () => giscusObserver.disconnect(), { once: true });
+  })();
 </script>
 
 <style>

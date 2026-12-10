@@ -139,7 +139,7 @@
     }
   };
 
-  const enhanceTables = (prose: HTMLElement) => {
+  const enhanceTables = (prose: HTMLElement, signal: AbortSignal) => {
     const tables = Array.from(prose.querySelectorAll<HTMLTableElement>('table'));
     for (const table of tables) {
       if (table.closest('.prose-table-wrap')) continue;
@@ -157,8 +157,8 @@
         wrap.dataset.scrollRight = String(max > 4 && scroller.scrollLeft < max - 4);
       };
       syncScrollCue();
-      scroller.addEventListener('scroll', syncScrollCue, { passive: true });
-      window.addEventListener('resize', syncScrollCue, { passive: true });
+      scroller.addEventListener('scroll', syncScrollCue, { passive: true, signal });
+      window.addEventListener('resize', syncScrollCue, { passive: true, signal });
     }
   };
 
@@ -197,7 +197,7 @@
     }
   };
 
-  const setupSpringReading = () => {
+  const setupSpringReading = (signal: AbortSignal) => {
     const progressBar = document.querySelector<HTMLElement>('[data-reading-progress]');
     const tocCard = document.querySelector<HTMLElement>('[data-post-toc]');
     const tocNav = document.querySelector<HTMLElement>('[data-post-toc] nav');
@@ -342,15 +342,15 @@
     });
 
     updateReading();
-    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true, signal });
     window.addEventListener('resize', () => {
       indicatorReady = false;
       currentActiveId = '';
       onScroll();
-    }, { passive: true });
+    }, { passive: true, signal });
   };
 
-  const setupFluidLightbox = (prose: HTMLElement) => {
+  const setupFluidLightbox = (prose: HTMLElement, signal: AbortSignal) => {
     const imgs = Array.from(prose.querySelectorAll<HTMLImageElement>('img')).filter((img) => {
       if (img.closest('a')) return false;
       const w = img.naturalWidth || img.clientWidth;
@@ -624,7 +624,7 @@
     closeBtn.addEventListener('click', () => dismissImage());
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && isOpen) dismissImage();
-    });
+    }, { signal });
 
     imgs.forEach((img) => {
       if (img.dataset.zoomable === 'true') return;
@@ -642,14 +642,24 @@
     });
   };
 
+  let enhancerController: AbortController | null = null;
+
+  const cleanupArticleEnhancer = () => {
+    enhancerController?.abort();
+    enhancerController = null;
+  };
+
   const bootArticleEnhancer = () => {
+    cleanupArticleEnhancer();
     const prose = document.querySelector<HTMLElement>('[data-post-prose]');
     if (!prose) return;
+    enhancerController = new AbortController();
+    const { signal } = enhancerController;
     enhanceCodeBlocks(prose);
-    enhanceTables(prose);
+    enhanceTables(prose, signal);
     enhanceHeadings(prose);
-    setupSpringReading();
-    setupFluidLightbox(prose);
+    setupSpringReading(signal);
+    setupFluidLightbox(prose, signal);
   };
 
   if (document.readyState === 'loading') {
@@ -657,5 +667,6 @@
   } else {
     bootArticleEnhancer();
   }
+  document.addEventListener('astro:before-swap', cleanupArticleEnhancer);
   document.addEventListener('astro:page-load', bootArticleEnhancer);
 </script>

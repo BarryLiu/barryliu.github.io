@@ -96,7 +96,6 @@ function HighlightText({ text, tokens }: { text: string; tokens: string[] }) {
 
 export default function GlobalSearch() {
   const state = useOverlayState();
-  const [shortcutLabel, setShortcutLabel] = useState("Ctrl+K");
   const open = state.isOpen,
     setOpen = state.setOpen,
     [query, setQuery] = useState(""),
@@ -168,10 +167,10 @@ export default function GlobalSearch() {
       );
     };
     langChange();
-    setShortcutLabel(
-      /Mac|iPhone|iPad|iPod/.test(navigator.userAgent) ? "⌘K" : "Ctrl+K",
-    );
     window.addEventListener("flying-fish:lang", langChange);
+
+    const closeOnNavigate = () => setOpen(false);
+    document.addEventListener("astro:before-preparation", closeOnNavigate);
 
     const click = (e: MouseEvent) => {
       const target = e.target as Element | null;
@@ -207,22 +206,28 @@ export default function GlobalSearch() {
         activeUrl.current
       ) {
         e.preventDefault();
-        window.location.href = activeUrl.current;
+        const activeLink = resultsRef.current?.querySelector<HTMLAnchorElement>(
+          `[data-result-index="${activeIndex}"]`,
+        );
+        setOpen(false);
+        if (activeLink) activeLink.click();
+        else window.location.href = activeUrl.current;
       }
     };
 
-    document.addEventListener("click", click);
+    document.addEventListener("click", click, true);
     document.addEventListener("keydown", key);
     return () => {
       window.removeEventListener("flying-fish:lang", langChange);
-      document.removeEventListener("click", click);
+      document.removeEventListener("astro:before-preparation", closeOnNavigate);
+      document.removeEventListener("click", click, true);
       document.removeEventListener("keydown", key);
     };
-  }, [open, index, results.length]);
+  }, [open, index, results.length, activeIndex]);
 
   useEffect(() => {
     if (!open) {
-      opener.current?.focus();
+      if (opener.current?.isConnected) opener.current.focus();
       return;
     }
     if (!index.length) {
@@ -270,10 +275,18 @@ export default function GlobalSearch() {
         className="search-trigger"
         href="/archive/"
         data-search-open
+        onClick={(e) => {
+          e.preventDefault();
+          opener.current = e.currentTarget;
+          setOpen(true);
+        }}
         aria-label={lang === "en" ? "Open global search" : "打开全局搜索"}
       >
         <span>{lang === "en" ? "Search" : "全局搜索"}</span>
-        <Kbd data-search-shortcut>{shortcutLabel}</Kbd>
+        <Kbd data-search-shortcut>
+          <i className="shortcut-mac">⌘K</i>
+          <i className="shortcut-other">Ctrl+K</i>
+        </Kbd>
       </a>
       <Modal.Backdrop
         isOpen={open}
@@ -344,6 +357,7 @@ export default function GlobalSearch() {
                     key={i.url}
                     data-result-index={idx}
                     onMouseEnter={() => setActiveIndex(idx)}
+                    onClick={() => setOpen(false)}
                   >
                     <span className="search-result-date">{i.date}</span>
                     <strong>

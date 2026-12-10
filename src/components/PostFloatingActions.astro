@@ -155,6 +155,10 @@ const { postSlug, commentsEnabled = false, githubOAuthEnabled = false } = Astro.
       });
 
       const syncScrollVisibility = () => {
+        if (!root.isConnected) {
+          window.removeEventListener('scroll', syncScrollVisibility);
+          return;
+        }
         if (scrollTopBtn) scrollTopBtn.dataset.visible = String(window.scrollY > 240);
       };
       syncScrollVisibility();
@@ -213,6 +217,7 @@ const { postSlug, commentsEnabled = false, githubOAuthEnabled = false } = Astro.
     } else {
       initialize();
     }
+    document.addEventListener('astro:page-load', initialize);
   })();
 </script>
 

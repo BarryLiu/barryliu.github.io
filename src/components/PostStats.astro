@@ -93,7 +93,9 @@ const { slug, variant = 'compact' } = Astro.props as Props;
     };
 
     const initialize = () => {
-      const slugs = new Set(statsRoots().map((root) => root.getAttribute('data-post-slug')).filter(Boolean));
+      const pendingRoots = statsRoots().filter((root) => root.dataset.statsReady !== 'true');
+      if (!pendingRoots.length) return;
+      const slugs = new Set(pendingRoots.map((root) => root.getAttribute('data-post-slug')).filter(Boolean));
       const viewedSlugs = new Set();
       slugs.forEach((slug) => {
         loadStats(slug).then(() => {
@@ -103,7 +105,8 @@ const { slug, variant = 'compact' } = Astro.props as Props;
         });
       });
 
-      statsRoots().forEach((root) => {
+      pendingRoots.forEach((root) => {
+        root.dataset.statsReady = 'true';
         const slug = root.getAttribute('data-post-slug');
         if (!slug) return;
         const likedKey = `flying-fish-liked:${slug}`;
@@ -142,6 +145,7 @@ const { slug, variant = 'compact' } = Astro.props as Props;
     } else {
       initialize();
     }
+    document.addEventListener('astro:page-load', initialize);
   })();
 </script>
 

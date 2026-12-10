@@ -96,6 +96,9 @@ const { compact = false } = Astro.props;
         if (!toggle) return;
         window.FlyingFishLang.toggle();
       });
+      document.addEventListener('astro:after-swap', () => {
+        applyLanguage(readStoredLanguage(), false);
+      });
     };
 
     if (document.readyState === 'loading') {

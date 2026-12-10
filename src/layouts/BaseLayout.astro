@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import CyberFooter from '../components/CyberFooter.astro';
 import CyberNav from '../components/CyberNav.astro';
 import { site } from '../data/site';
@@ -38,43 +39,46 @@ const canonicalUrl = new URL(canonical, site.url).toString();
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:site_name" content={site.title} />
     <meta name="twitter:card" content="summary_large_image" />
+    <ClientRouter />
     <script is:inline>
       (() => {
-        try {
-          const saved = localStorage.getItem('flying-fish-theme');
-          const mode = saved === 'light' || saved === 'dark'
-            ? saved
-            : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-          localStorage.setItem('flying-fish-theme', mode);
-          document.documentElement.dataset.themeMode = mode;
-          document.documentElement.dataset.colorTheme = mode;
-          document.documentElement.dataset.theme = mode;
-          document.documentElement.classList.toggle('dark', mode === 'dark');
-          document.documentElement.style.colorScheme = mode;
-        } catch {
-          const theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-          document.documentElement.dataset.colorTheme = theme;
-          document.documentElement.dataset.theme = theme;
-          document.documentElement.classList.toggle('dark', theme === 'dark');
-          document.documentElement.style.colorScheme = theme;
-        }
-      })();
-    </script>
-    <script is:inline>
-      (() => {
-        try {
-          const lang = localStorage.getItem('flying-fish-lang') === 'en' ? 'en' : 'zh';
-          document.documentElement.dataset.lang = lang;
-          document.documentElement.lang = lang === 'en' ? 'en' : 'zh-CN';
-        } catch {
-          document.documentElement.dataset.lang = 'zh';
-        }
-      })();
-    </script>
-    <script is:inline>
-      (() => {
-        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          document.documentElement.classList.add('motion-ready');
+        const applyRootState = (root) => {
+          let mode;
+          try {
+            const saved = localStorage.getItem('flying-fish-theme');
+            mode = saved === 'light' || saved === 'dark'
+              ? saved
+              : (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+            localStorage.setItem('flying-fish-theme', mode);
+          } catch {
+            mode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+          }
+          root.dataset.themeMode = mode;
+          root.dataset.colorTheme = mode;
+          root.dataset.theme = mode;
+          root.classList.toggle('dark', mode === 'dark');
+          root.style.colorScheme = mode;
+
+          let lang = 'zh';
+          try {
+            lang = localStorage.getItem('flying-fish-lang') === 'en' ? 'en' : 'zh';
+          } catch {}
+          root.dataset.lang = lang;
+          root.lang = lang === 'en' ? 'en' : 'zh-CN';
+
+          root.dataset.platform = /Mac|iPhone|iPad|iPod/.test(navigator.userAgent) ? 'mac' : 'other';
+          root.classList.toggle('motion-ready', !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        };
+
+        applyRootState(document.documentElement);
+
+        if (!window.__flyingFishSwapBound) {
+          window.__flyingFishSwapBound = true;
+          document.addEventListener('astro:before-swap', (event) => {
+            if (event.newDocument?.documentElement) {
+              applyRootState(event.newDocument.documentElement);
+            }
+          });
         }
       })();
     </script>

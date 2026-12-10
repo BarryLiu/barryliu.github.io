@@ -12,7 +12,7 @@ import { site } from '../data/site';
     </p>
     <nav aria-label="页脚导航">
       {site.nav.map((item) => <Link href={item.href} data-i18n-zh={item.label} data-i18n-en={item.labelEn}>{item.label}</Link>)}
-      <Link href="/rss.xml">RSS</Link>
+      <Link href="/rss.xml" data-astro-reload>RSS</Link>
     </nav>
   </div>
 </footer>

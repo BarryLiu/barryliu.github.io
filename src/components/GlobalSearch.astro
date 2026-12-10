@@ -41,6 +41,23 @@ const { compact = false } = Astro.props;
     font-weight: 600;
   }
 
+  .search-trigger .shortcut-mac,
+  .search-trigger .shortcut-other {
+    font-style: normal;
+  }
+
+  .search-trigger .shortcut-mac {
+    display: none;
+  }
+
+  html[data-platform='mac'] .search-trigger .shortcut-mac {
+    display: inline;
+  }
+
+  html[data-platform='mac'] .search-trigger .shortcut-other {
+    display: none;
+  }
+
   .modal__backdrop.search-backdrop {
     position: fixed;
     inset: 0;
