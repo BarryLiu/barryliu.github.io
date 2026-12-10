@@ -72,7 +72,6 @@ const isCurrentNavItem = (href: string) => href === '/' ? currentPath === '/' : 
     height: 94px;
     padding: 12px 0 0;
     pointer-events: none;
-    animation: nav-enter 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .nav {
@@ -97,6 +96,9 @@ const isCurrentNavItem = (href: string) => href === '/' ? currentPath === '/' : 
     box-shadow: var(--nav-shadow);
     transform: translateY(0);
     will-change: width, transform;
+  }
+
+  .site-header[data-nav-animated='true'] .nav-panel {
     transition:
       width 460ms cubic-bezier(0.16, 1, 0.3, 1),
       transform 460ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -140,8 +142,8 @@ const isCurrentNavItem = (href: string) => href === '/' ? currentPath === '/' : 
 
   .nav-highlight {
     position: absolute;
-    top: 2px;
-    bottom: 2px;
+    top: 0;
+    bottom: 0;
     left: 0;
     width: var(--nav-highlight-width);
     border: 1px solid color-mix(in srgb, var(--color-cyan) 18%, var(--color-line));
@@ -150,35 +152,40 @@ const isCurrentNavItem = (href: string) => href === '/' ? currentPath === '/' : 
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
     opacity: var(--nav-highlight-opacity);
     transform: translateX(var(--nav-highlight-x));
+  }
+
+  .desktop-links[data-highlight-animated='true'] .nav-highlight {
     transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), width 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease;
   }
 
   .desktop-links a {
     position: relative;
     z-index: 1;
+    border: 1px solid transparent;
     border-radius: 999px;
-    padding: 8px 13px;
+    padding: 7px 13px;
     color: var(--color-muted);
     font-size: 0.9rem;
     font-weight: 600;
-    transition: color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+    white-space: nowrap;
+    transition: color 160ms ease;
   }
 
   .desktop-links a:hover,
   .desktop-links a:focus-visible {
     color: var(--color-text);
-    box-shadow: var(--nav-item-shadow);
-    transform: translateY(-1px);
-  }
-
-  .desktop-links a:active {
-    transform: scale(0.96);
-    transition-duration: var(--duration-press);
   }
 
   .desktop-links a[aria-current='page'] {
     color: var(--color-text);
     font-weight: 650;
+  }
+
+  /* Frame-0 SSR active pill before JS highlight mounts so page navigation never flashes */
+  .desktop-links:not([data-highlight-ready='true']) a[aria-current='page'] {
+    border-color: color-mix(in srgb, var(--color-cyan) 18%, var(--color-line));
+    background: color-mix(in srgb, var(--color-cyan) 10%, var(--surface-soft));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 6%);
   }
 
   .desktop-links a:focus-visible,
@@ -248,6 +255,7 @@ const isCurrentNavItem = (href: string) => href === '/' ? currentPath === '/' : 
     color: var(--color-text);
     font-size: 0.84rem;
     font-weight: 650;
+    white-space: nowrap;
     gap: 4px;
   }
 
@@ -460,10 +468,6 @@ const isCurrentNavItem = (href: string) => href === '/' ? currentPath === '/' : 
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .site-header {
-      animation: none !important;
-    }
-
     .site-header,
     .nav,
     .nav-panel,
@@ -476,17 +480,6 @@ const isCurrentNavItem = (href: string) => href === '/' ? currentPath === '/' : 
     .mobile-menu-trigger span,
     .desktop-actions :global(*) {
       transition-duration: 0.01ms !important;
-    }
-  }
-
-  @keyframes nav-enter {
-    from {
-      opacity: 0;
-      transform: translateY(-8px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
     }
   }
 </style>
@@ -554,6 +547,15 @@ const isCurrentNavItem = (href: string) => href === '/' ? currentPath === '/' : 
 
       updateCompactState();
       restoreHighlight();
+      if (links instanceof HTMLElement) {
+        links.dataset.highlightReady = 'true';
+      }
+      requestAnimationFrame(() => {
+        shell.dataset.navAnimated = 'true';
+        if (links instanceof HTMLElement) {
+          links.dataset.highlightAnimated = 'true';
+        }
+      });
       window.addEventListener('scroll', requestCompactUpdate, { passive: true });
       window.addEventListener('resize', requestHighlightUpdate, { passive: true });
     });

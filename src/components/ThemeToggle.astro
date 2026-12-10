@@ -150,6 +150,8 @@ const { compact = false } = Astro.props;
     display: none;
   }
 
+  :global(html[data-color-theme='light']) [data-theme-icon-light],
+  :global(html[data-color-theme='dark']) [data-theme-icon-dark],
   .theme-toggle[data-theme-mode='light'] [data-theme-icon-light],
   .theme-toggle[data-theme-mode='dark'] [data-theme-icon-dark] {
     display: block;
